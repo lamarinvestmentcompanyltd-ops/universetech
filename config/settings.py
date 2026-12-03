@@ -53,7 +53,7 @@ ALLOWED_HOSTS = [
     "www.universetech.rw",
     "universetech-production.up.railway.app",
 ]
-CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",") if o]
+CSRF_TRUSTED_ORIGINS =
 if os.environ.get("RAILWAY_PUBLIC_DOMAIN"):
     CSRF_TRUSTED_ORIGINS.append("https://" + os.environ["RAILWAY_PUBLIC_DOMAIN"])
 if _live_site:
