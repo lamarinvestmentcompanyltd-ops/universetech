@@ -81,6 +81,7 @@
       </div>
     </details>
     {% else %}<a href="{% url 'login' %}">Log in</a>{% endif %}
+    <div class="nav-social" aria-label="Universe Tech on social media">{% for name, icon, url in site.social %}{% if url %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer" aria-label="Universe Tech on {{ name }}"><svg><use href="#{{ icon }}"/></svg></a>{% endif %}{% endfor %}</div>
   </nav>
   <a class="btn btn-gold nav-cta" href="{% url 'quote' %}">Get a Quote <svg class="ic"><use href="#i-arrow"/></svg></a>
 </header>
@@ -111,7 +112,7 @@
       <div class="social" aria-label="Contact and social media">
         <a href="https://wa.me/{{ site.phone_digits }}?text=Hello%20Universe%20Tech" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg><use href="#i-wa"/></svg></a>
         {% if site.email %}<a href="mailto:{{ site.email }}" aria-label="Email"><svg><use href="#i-mail"/></svg></a>{% endif %}
-        {% for name, icon, url in site.social %}{% if url %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ name }}"><svg><use href="#{{ icon }}"/></svg></a>{% else %}<span class="soon" title="{{ name }}: coming soon" role="img" aria-label="{{ name }}: coming soon"><svg><use href="#{{ icon }}"/></svg></span>{% endif %}{% endfor %}
+        {% for name, icon, url in site.social %}{% if url %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ name }}"><svg><use href="#{{ icon }}"/></svg></a>{% endif %}{% endfor %}
       </div>
     </div>
     <nav class="ft-col" aria-label="Company">

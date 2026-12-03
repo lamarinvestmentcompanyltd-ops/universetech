@@ -69,6 +69,7 @@
           <li><b>Receive a clear plan</b><span>A tailored proposal and quotation for your project.</span></li>
         </ol>
         <p class="ct-side-foot">Prefer a formal price? <a href="{% url 'quote' %}">Request a quotation</a></p>
+        <div class="ct-follow"><span>Follow us</span>{% for name, icon, url in site.social %}{% if url %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer"><svg><use href="#{{ icon }}"/></svg>{{ name }}</a>{% endif %}{% endfor %}</div>
       </div>
       <div class="ct-form">
         <h2>Send Us a Message</h2>

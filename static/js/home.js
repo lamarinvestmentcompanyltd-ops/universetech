@@ -82,4 +82,12 @@
       }
     });
   }
+
+  /* ---------- nav: transparent over the hero, solid navy once you scroll ---------- */
+  var nav = document.querySelector('.home-page .nav');
+  if (nav) {
+    var setNav = function () { nav.classList.toggle('at-top', window.scrollY < 30); };
+    setNav();
+    window.addEventListener('scroll', setNav, { passive: true });
+  }
 })();
