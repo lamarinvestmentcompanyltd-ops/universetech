@@ -900,3 +900,18 @@ html{scroll-padding-top:84px}
 #about .about-img img{width:100%;height:auto}
 #about .about-img{box-shadow:12px 12px 0 var(--gold),var(--shadow)}
 @media(max-width:860px){#about .about-grid{grid-template-columns:1fr}#about .about-img{box-shadow:8px 8px 0 var(--gold),var(--shadow)}}
+
+/* ===== Services hero: animated showcase GIF, same height as the text ===== */
+.sp-hero-gif .hero-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:56px;align-items:center;max-width:1320px;min-height:0;padding:64px 32px 76px}
+.sp-hero-gif .hero-copy{max-width:none;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.sp-hero-gif h1{font-size:clamp(2rem,3.6vw,3.05rem);margin-bottom:.5em}
+.sp-hero-gif .lead{font-size:1.08rem;line-height:1.7;margin-bottom:1.5em}
+.sp-hero-gif .badges{margin-top:.4em}
+.sg-media{margin:0;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:var(--green-d);box-shadow:12px 12px 0 var(--gold),0 24px 50px rgba(19,31,56,.22)}
+.sg-media picture,.sg-media img{display:block;width:100%;height:100%}
+.sg-media img{object-fit:cover}
+@media(max-width:980px){
+  .sp-hero-gif .hero-in{grid-template-columns:1fr;gap:36px;padding:44px 24px 56px}
+  .sp-hero-gif .hero-copy{align-self:auto}
+  .sg-media{box-shadow:8px 8px 0 var(--gold),0 18px 40px rgba(19,31,56,.2)}
+}

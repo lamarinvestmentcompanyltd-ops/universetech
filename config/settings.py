@@ -48,12 +48,8 @@ if _live_site:   # the live domain and its www. twin are always allowed, so a ty
             _hosts.append(_h)
 if os.environ.get("RAILWAY_ENVIRONMENT") or os.environ.get("RAILWAY_PUBLIC_DOMAIN"):
     _hosts.append("healthcheck.railway.app")   # Railway checks /healthz with this host name
-ALLOWED_HOSTS = [
-    "universetech.rw",
-    "www.universetech.rw",
-    "universetech-production.up.railway.app",
-]
-CSRF_TRUSTED_ORIGINS =
+ALLOWED_HOSTS = _hosts
+CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",") if o]
 if os.environ.get("RAILWAY_PUBLIC_DOMAIN"):
     CSRF_TRUSTED_ORIGINS.append("https://" + os.environ["RAILWAY_PUBLIC_DOMAIN"])
 if _live_site:
@@ -180,9 +176,9 @@ COMPANY = {
 # Social media links. All icons are shown in the footer; an icon becomes a clickable link once its address is set
 # (FACEBOOK_URL, X_URL, INSTAGRAM_URL, LINKEDIN_URL, YOUTUBE_URL). Until then it is shown greyed out, not clickable.
 SOCIAL = [
-    ("Facebook", "i-fb", os.environ.get("FACEBOOK_URL", "")),
+    ("Facebook", "i-fb", os.environ.get("FACEBOOK_URL") or "https://www.facebook.com/profile.php?id=61596568115547"),
     ("X", "i-x", os.environ.get("X_URL", "")),
-    ("Instagram", "i-ig", os.environ.get("INSTAGRAM_URL", "")),
+    ("Instagram", "i-ig", os.environ.get("INSTAGRAM_URL") or "https://www.instagram.com/universetechn/"),
     ("LinkedIn", "i-in", os.environ.get("LINKEDIN_URL", "")),
     ("YouTube", "i-yt", os.environ.get("YOUTUBE_URL", "")),
 ]

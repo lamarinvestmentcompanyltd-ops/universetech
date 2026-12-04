@@ -4,7 +4,7 @@
 {% block content %}
 
 <!-- HERO -->
-<section class="hero sp-hero">
+<section class="hero sp-hero sp-hero-gif">
   <div class="hero-in">
     <div class="hero-copy">
       <p class="eyebrow line">Our Services</p>
@@ -16,8 +16,13 @@
         <li><span class="bico"><svg><use href="#i-users"/></svg></span>Client<br>Satisfaction</li>
       </ul>
     </div>
+    <figure class="sg-media">
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="{% static 'img/services-showcase-still.jpg' %}">
+        <img src="{% static 'img/services-showcase.gif' %}" width="552" height="308" fetchpriority="high" alt="Universe Tech services: software development, web and mobile applications, branding and design, and hosting">
+      </picture>
+    </figure>
   </div>
-  <div class="hero-media"><img src="{% static 'img/services.png' %}" alt="Universe Tech laptop, phone, brand notebook and mug"></div>
 </section>
 
 <!-- WHAT WE OFFER -->
