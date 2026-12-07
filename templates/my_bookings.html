@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}My bookings | Universe Tech{% endblock %}
+{% block content %}
+<section class="ivory page-head"><div class="wrap narrow"><h1>My bookings</h1>
+  <p class="muted">Follow every service booking you made. You are alerted here and by email whenever its status changes.</p></div></section>
+<section class="ivory"><div class="wrap narrow">
+  {% for b in bookings %}
+  <article class="card bk-mine" id="{{ b.reference }}">
+    <div class="row">
+      <strong>{{ b.reference }}</strong>
+      <span class="badge b-{{ b.status }}">{{ b.get_status_display }}</span>
+    </div>
+    {% if b.status != "cancelled" %}
+    <ol class="bk-track" aria-label="Booking progress">
+      <li class="is-on">Received</li>
+      <li class="{% if b.status == 'confirmed' or b.status == 'done' %}is-on{% endif %}">Confirmed</li>
+      <li class="{% if b.status == 'done' %}is-on{% endif %}">Completed</li>
+    </ol>
+    {% endif %}
+    <p class="bk-status-line">
+      {% if b.status == "new" %}We received your booking. We will confirm the date and time within one business day.
+      {% elif b.status == "confirmed" %}Confirmed. We will meet you on <b>{{ b.preferred_date|date:"l j F Y" }}</b>, {{ b.get_preferred_slot_display }}.
+      {% elif b.status == "done" %}Completed. Thank you for choosing Universe Tech. Our team will follow up with your proposal.
+      {% else %}This booking was cancelled. To book again, <a class="textlink" href="{% url 'services' %}">choose your services</a> or call us.{% endif %}
+    </p>
+    {% with p=b.proposal %}{% if p %}
+    <p class="bk-next">
+      <b>Next steps:</b>
+      <a class="textlink" href="{% url 'proposal' p.pk %}">Proposal {{ p.number }}</a> <span class="badge b-{{ p.status }}">{{ p.get_status_display }}</span>
+      {% if p.contract %}&rarr; <a class="textlink" href="{% url 'contract' p.contract.pk %}">Contract {{ p.contract.number }}</a> <span class="badge b-{{ p.contract.status }}">{{ p.contract.get_status_display }}</span>{% endif %}
+      {% with pr=b.project %}{% if pr %}&rarr; <a class="textlink" href="{% url 'project' pr.pk %}">Project: {{ pr.title }}</a>{% endif %}{% endwith %}
+    </p>
+    {% endif %}{% endwith %}
+    <dl class="bk-sum bk-sum-sm">
+      <div><dt>Services</dt><dd>{% for s in b.services.all %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd></div>
+      <div><dt>Preferred time</dt><dd>{{ b.preferred_date|date:"l j F Y" }}, {{ b.get_preferred_slot_display }}</dd></div>
+      <div><dt>Meeting</dt><dd>{{ b.get_meeting_type_display }}</dd></div>
+      <div><dt>Booked on</dt><dd>{{ b.created|date:"j F Y" }}</dd></div>
+    </dl>
+  </article>
+  {% empty %}
+  <p class="muted">You have not booked a service yet.</p>
+  {% endfor %}
+  <p class="bk-actions"><a class="btn btn-green" href="{% url 'services' %}">Book another service</a></p>
+</div></section>
+{% endblock %}

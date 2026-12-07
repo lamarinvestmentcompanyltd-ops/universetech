@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Booking received | Universe Tech{% endblock %}
+{% block content %}
+<section class="white bk-done">
+  <div class="wrap narrow bk-card">
+    <span class="bk-tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>
+    <p class="eyebrow both">Booking received</p>
+    <h1>Thank you, {{ b.name|truncatechars:40 }}</h1>
+    <p class="bk-ref">Reference <b>{{ b.reference }}</b></p>
+    <dl class="bk-sum">
+      <div><dt>Services</dt><dd>{% for s in b.services.all %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd></div>
+      <div><dt>Preferred time</dt><dd>{{ b.preferred_date|date:"l j F Y" }}, {{ b.get_preferred_slot_display }}</dd></div>
+      <div><dt>Meeting</dt><dd>{{ b.get_meeting_type_display }}</dd></div>
+    </dl>
+    <p>We sent a confirmation to <b>{{ b.email }}</b>. Our team will contact you within one business day to confirm the date and time. You will also be alerted on the website and by email when the status of your booking changes.</p>
+    <p class="bk-actions">
+      <a class="btn btn-green" href="{% url 'my_bookings' %}">Track my booking</a>
+      <a class="btn btn-outline" href="{% url 'services' %}">Back to Services</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

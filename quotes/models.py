@@ -30,45 +30,6 @@ class QuoteRequest(models.Model):
     def __str__(self):
         return f"{self.name} ({self.created:%Y-%m-%d})"
 
-class Quotation(models.Model):
-    STATUS = [("draft", "Draft"), ("sent", "Sent"), ("accepted", "Accepted"), ("declined", "Declined")]
-    request = models.ForeignKey(QuoteRequest, null=True, blank=True, on_delete=models.SET_NULL,
-                                related_name="quotations")
-    client = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="quotations",
-                               help_text="The customer account that will see this quotation.")
-    number = models.CharField(max_length=20, unique=True, blank=True)
-    title = models.CharField(max_length=140)
-    intro = models.TextField(blank=True)
-    valid_until = models.DateField(null=True, blank=True)
-    status = models.CharField(max_length=10, choices=STATUS, default="draft")
-    created = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ["-created"]
-
-    def save(self, *args, **kw):
-        super().save(*args, **kw)
-        if not self.number:
-            self.number = f"UT-Q-{self.pk:04d}"
-            super().save(update_fields=["number"])
-
-    @property
-    def total(self):
-        return sum(i.line_total for i in self.items.all())
-
-    def __str__(self):
-        return f"{self.number} {self.title}"
-
-class QuotationItem(models.Model):
-    quotation = models.ForeignKey(Quotation, on_delete=models.CASCADE, related_name="items")
-    description = models.CharField(max_length=200)
-    quantity = models.PositiveIntegerField(default=1)
-    unit_price = models.PositiveIntegerField(help_text="Price in RWF")
-
-    @property
-    def line_total(self):
-        return self.quantity * self.unit_price
-
 class LeadNote(models.Model):
     request = models.ForeignKey(QuoteRequest, on_delete=models.CASCADE, related_name="notes")
     author = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)

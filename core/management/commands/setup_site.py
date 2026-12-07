@@ -17,12 +17,14 @@ class Command(BaseCommand):
         prod = opts["production"]
         if opts["if_empty"]:
             call_command("migrate", verbosity=0)
+            call_command("createcachetable", verbosity=0)
             from services.models import ServiceCategory
             if ServiceCategory.objects.exists():
                 self.stdout.write("Site already set up. Nothing to add.")
                 self._admin(opts)
                 return
         steps = [("Preparing the database", "migrate", {"verbosity": 0}),
+                 ("Preparing the shared cache table", "createcachetable", {"verbosity": 0}),
                  ("Adding the services", "seed_services", {})]
         steps.append(("Adding the portfolio projects", "seed_portfolio", {}))
         steps.append(("Adding pricing and FAQ" if prod else "Adding pricing, FAQ and testimonials", "seed_trust",

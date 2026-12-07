@@ -31,7 +31,7 @@ def contract_detail(request, pk):
     if not preview and c.status == "sent" and c.viewed_at is None:
         c.viewed_at = timezone.now()
         c.save(update_fields=["viewed_at"])
-        notify_staff(f"{c.client} opened contract {c.number}", c.title,
+        notify_staff(f"{c.client} opened contract {c.number}{services._ref(c)}", c.title,
                      reverse("admin:contracts_contract_change", args=[c.pk]), kind="contract")
     project = getattr(c, "project", None)
     return render(request, "contracts/detail.html", {"c": c, "preview": preview, "project": project})
@@ -63,7 +63,7 @@ def contract_changes(request, pk):
         return redirect("contract", pk=c.pk)
     t = Ticket.objects.create(client=request.user, subject=f"Contract {c.number}: questions / changes")
     TicketMessage.objects.create(ticket=t, author=request.user, body=comment)
-    notify_staff(f"Contract questions: {c.number} ({c.client})", comment,
+    notify_staff(f"Contract questions: {c.number} ({c.client}){services._ref(c)}", comment,
                  reverse("admin:support_ticket_change", args=[t.pk]), kind="contract")
     messages.success(request, "Sent. We will reply on your support ticket.")
     return redirect("ticket", pk=t.pk)

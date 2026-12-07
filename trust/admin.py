@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Testimonial, ClientLogo, FaqItem, PricingPackage
+from .models import Testimonial, ClientLogo, FaqItem, PricingPackage, TeamMember
 
 
 @admin.register(Testimonial)
@@ -27,3 +27,14 @@ class FaqAdmin(admin.ModelAdmin):
 class PricingPackageAdmin(admin.ModelAdmin):
     list_display = ("name", "price_from", "billing", "is_featured", "is_published", "order")
     list_editable = ("is_published", "order")
+
+
+@admin.register(TeamMember)
+class TeamMemberAdmin(admin.ModelAdmin):
+    list_display = ("name", "title", "is_founder", "is_published", "order")
+    list_editable = ("is_published", "order")
+    list_filter = ("is_founder", "is_published")
+    fieldsets = (
+        (None, {"fields": ("name", "title", "photo", "is_published", "order")}),
+        ("Founder only", {"fields": ("is_founder", "solve")}),
+    )

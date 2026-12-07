@@ -8,16 +8,12 @@
 <section class="hero hero-v2" id="hero" data-slider>
   <div class="hero-bg" aria-hidden="false">
     <div class="hs is-active">
-      <img src="{% static 'img/hosting-bg.jpg' %}" width="1617" height="1197" fetchpriority="high" alt="Secure hosting: a data center with rows of servers">
-      <span class="hs-cap">Secure &amp; Reliable Hosting</span>
+      <img src="{% static 'img/hero-city.jpg' %}" width="1800" height="928" fetchpriority="high" alt="A modern office with analytics dashboards on every screen and a city skyline behind">
+      <span class="hs-cap">Software &amp; Data Solutions</span>
     </div>
     <div class="hs">
-      <img src="{% static 'img/mobile.png' %}" width="1600" height="900" loading="lazy" alt="Mobile app development: apps on iPhone and Android">
-      <span class="hs-cap">Mobile App Development</span>
-    </div>
-    <div class="hs">
-      <img src="{% static 'img/brand.png' %}" width="1030" height="941" loading="lazy" alt="Branding and design: Universe Tech logo on a laptop beside a branded mug">
-      <span class="hs-cap">Branding &amp; Visual Identity</span>
+      <img src="{% static 'img/hero-team.jpg' %}" width="1800" height="1263" loading="lazy" alt="An open-plan office where a dedicated team works at their desks">
+      <span class="hs-cap">A Dedicated Team Behind Every Project</span>
     </div>
   </div>
 
@@ -127,9 +123,9 @@
       {% for c in projects %}
       <a href="{% url 'case_detail' c.slug %}">{% if c.image %}<img src="{{ c.image.url }}" alt="{{ c.title }}" loading="lazy">{% endif %}<b>{{ c.title }}</b><span>{{ c.summary|truncatewords:11 }}</span></a>
       {% empty %}
-      <a href="{% url 'portfolio' %}"><img src="{% static 'img/website.png' %}" alt="" loading="lazy"><b>Business Website</b><span>Modern and responsive website for a growing brand.</span></a>
-      <a href="{% url 'portfolio' %}"><img src="{% static 'img/mobile.png' %}" alt="" loading="lazy"><b>Mobile App</b><span>Feature-rich mobile application for better user experience.</span></a>
-      <a href="{% url 'portfolio' %}"><img src="{% static 'img/brand.png' %}" alt="" loading="lazy"><b>Brand Identity</b><span>Complete branding and design for a new business.</span></a>
+      <a href="{% url 'portfolio' %}"><img src="{% static 'img/work-website.jpg' %}" alt="" loading="lazy"><b>Business Website</b><span>Modern and responsive website for a growing brand.</span></a>
+      <a href="{% url 'portfolio' %}"><img src="{% static 'img/work-app.jpg' %}" alt="" loading="lazy"><b>Mobile App</b><span>Feature-rich mobile application for better user experience.</span></a>
+      <a href="{% url 'portfolio' %}"><img src="{% static 'img/work-brand.jpg' %}" alt="" loading="lazy"><b>Brand Identity</b><span>Complete branding and design for a new business.</span></a>
       <a href="{% url 'portfolio' %}"><img src="{% static 'img/work-hosting.jpg' %}" alt="" loading="lazy"><b>Hosting Solution</b><span>Secure and reliable hosting for your applications.</span></a>
       {% endfor %}
     </div>

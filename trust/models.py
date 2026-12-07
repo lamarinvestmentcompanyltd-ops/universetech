@@ -92,3 +92,27 @@ class PricingPackage(models.Model):
     @property
     def feature_list(self):
         return [ln.strip() for ln in self.features.splitlines() if ln.strip()]
+
+
+class TeamMember(models.Model):
+    """People shown on the About page. Add or change them in Admin > Trust & pricing > Team members."""
+    name = models.CharField(max_length=100)
+    title = models.CharField("Job title", max_length=100, help_text="e.g. Founder & CEO, Lead Designer.")
+    photo = models.ImageField(upload_to="trust/team/", blank=True,
+                              help_text="Portrait photo, ideally 4:5 (for example 800 x 1000 px). Until you upload one, a temporary placeholder photo is shown.")
+    is_founder = models.BooleanField(default=False, help_text="Shown large at the top with the 'What we came to solve' text. Tick for one person only.")
+    solve = models.TextField("What we came to solve", blank=True, max_length=700,
+                             help_text="Founder only: the problem Universe Tech exists to solve. Leave blank for other members.")
+    is_published = models.BooleanField(default=True)
+    order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return f"{self.name} ({self.title})"
+
+    @property
+    def initials(self):
+        parts = [w for w in self.name.split() if w[:1].isalnum()]
+        return "".join(w[0] for w in parts[:2]).upper() or "UT"

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Book a Service | Universe Tech{% endblock %}
+{% block desc %}Book one or more Universe Tech services and choose a time for a free consultation. We confirm within one business day.{% endblock %}
+{% block content %}
+
+<section class="hero sp-hero sp-hero-bg sp-hero-alt">
+  <div class="hero-in">
+    <div class="hero-copy">
+      <p class="eyebrow line">Book a Service</p>
+      <h1>Book Your<br><span class="gold">Free Consultation</span></h1>
+      <p class="lead">Review the services you chose, pick a time, and we will confirm your slot within one business day.</p>
+      <ul class="badges">
+        <li><span class="bico"><svg><use href="#i-check"/></svg></span>Free<br>Consultation</li>
+        <li><span class="bico"><svg><use href="#i-clock"/></svg></span>Confirmed Within<br>1 Business Day</li>
+        <li><span class="bico"><svg><use href="#i-shield"/></svg></span>No<br>Obligation</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="qt-sec">
+  <div class="wrap qt-grid">
+
+    <div class="qt-form qt-booking">
+      <div class="qt-block bk-cart">
+        <h2><span>1</span>Your selected services <em class="bk-count">{{ chosen|length }}</em></h2>
+        <ul class="bk-list">
+          {% for s in chosen %}
+          <li>
+            <span class="bk-item"><b>{{ s.name }}</b><small>{{ s.category.name }}{% if s.timeline %} &middot; typically {{ s.timeline }}{% endif %}</small></span>
+            <form method="post" action="{% url 'cart_remove' s.slug %}">{% csrf_token %}<input type="hidden" name="next" value="book"><button type="submit" class="bk-remove" aria-label="Remove {{ s.name }} from booking">Remove</button></form>
+          </li>
+          {% endfor %}
+        </ul>
+        <p class="bk-add"><a class="textlink" href="{% url 'services' %}#catalog">+ Add more services</a></p>
+      </div>
+
+      <form method="post" class="qt-inner" novalidate>
+      {% csrf_token %}
+      <div class="hp-field" aria-hidden="true">{{ form.website }}</div>
+      {% if form.non_field_errors %}<div class="qt-errors">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+
+      <div class="qt-block">
+        <h2><span>2</span>When should we talk?</h2>
+        <div class="qt-row">
+          <div class="field"><label for="{{ form.preferred_date.id_for_label }}">{{ form.preferred_date.label }} *</label>{{ form.preferred_date }}{% for e in form.preferred_date.errors %}<p class="err">{{ e }}</p>{% endfor %}</div>
+          <div class="field"><label for="{{ form.preferred_slot.id_for_label }}">{{ form.preferred_slot.label }}</label>{{ form.preferred_slot }}{% for e in form.preferred_slot.errors %}<p class="err">{{ e }}</p>{% endfor %}</div>
+        </div>
+        <div class="field"><label for="{{ form.meeting_type.id_for_label }}">{{ form.meeting_type.label }}</label>{{ form.meeting_type }}{% for e in form.meeting_type.errors %}<p class="err">{{ e }}</p>{% endfor %}</div>
+      </div>
+
+      <div class="qt-block">
+        <h2><span>3</span>Your details</h2>
+        <div class="qt-row">
+          <div class="field"><label for="{{ form.name.id_for_label }}">Full name *</label>{{ form.name }}{% for e in form.name.errors %}<p class="err">{{ e }}</p>{% endfor %}</div>
+          <div class="field"><label for="{{ form.email.id_for_label }}">Email *</label>{{ form.email }}{% for e in form.email.errors %}<p class="err">{{ e }}</p>{% endfor %}</div>
+          <div class="field"><label for="{{ form.phone.id_for_label }}">Phone / WhatsApp *</label>{{ form.phone }}{% for e in form.phone.errors %}<p class="err">{{ e }}</p>{% endfor %}</div>
+          <div class="field"><label for="{{ form.company.id_for_label }}">Company</label>{{ form.company }}{% for e in form.company.errors %}<p class="err">{{ e }}</p>{% endfor %}</div>
+        </div>
+        <div class="field"><label for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>{{ form.notes }}{% for e in form.notes.errors %}<p class="err">{{ e }}</p>{% endfor %}</div>
+      </div>
+
+      <div class="qt-submit">
+        <button class="btn btn-green" type="submit">Confirm Booking <svg class="ic"><use href="#i-arrow"/></svg></button>
+        <p>Booking is free. Your details are used only to arrange your consultation.</p>
+      </div>
+      </form>
+    </div>
+
+    <aside class="qt-side">
+      <div class="qt-card dark-card">
+        <h3>What happens next</h3>
+        <ol class="ct-steps">
+          <li><b>You get a confirmation email</b><span>With your booking reference, straight away.</span></li>
+          <li><b>We confirm your time</b><span>By phone or WhatsApp within one business day.</span></li>
+          <li><b>We talk, then send a proposal</b><span>A clear plan with phases and prices in RWF.</span></li>
+        </ol>
+      </div>
+      <div class="qt-card">
+        <h3>Prefer to talk now?</h3>
+        <p>Speak to us directly and we will help you get started.</p>
+        <a class="qt-line" href="tel:{{ site.phone }}"><svg><use href="#i-phone"/></svg>{{ site.phone_display }}</a>
+        <a class="qt-line" href="https://wa.me/{{ site.phone_digits }}" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>WhatsApp us</a>
+        <a class="qt-line" href="{{ site.map_link }}" target="_blank" rel="noopener"><svg><use href="#i-pin"/></svg>{{ site.address }}</a>
+      </div>
+      <div class="qt-card">
+        <h3>Need a price first?</h3>
+        <p>Prefer to see a quotation before meeting? <a class="textlink" href="{% url 'quote' %}">Request a free quote</a> or <a class="textlink" href="{% url 'pricing' %}">view our pricing</a>.</p>
+      </div>
+    </aside>
+
+  </div>
+</section>
+{% endblock %}

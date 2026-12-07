@@ -1,85 +1,181 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}Services | Universe Tech{% endblock %}
+{% block desc %}Software development, web and mobile apps, branding and design, hosting and DevOps from one team in Kigali. See what is included, how long it takes, and book the services you need.{% endblock %}
 {% block content %}
 
 <!-- HERO -->
-<section class="hero sp-hero sp-hero-gif">
-  <div class="hero-in">
-    <div class="hero-copy">
+<section class="sx-hero">
+  <div class="sx-hero-in">
+    <div class="sx-copy">
       <p class="eyebrow line">Our Services</p>
-      <h1>Professional Digital<br>Solutions for Your<br><span class="gold">Business</span></h1>
-      <p class="lead">At Universe Tech, we offer a complete range of digital services to help your business grow, stand out and succeed in the modern world.</p>
-      <ul class="badges">
-        <li><span class="bico"><svg><use href="#i-shield"/></svg></span>Quality<br>Work</li>
-        <li><span class="bico"><svg><use href="#i-clock"/></svg></span>On-Time<br>Delivery</li>
-        <li><span class="bico"><svg><use href="#i-users"/></svg></span>Client<br>Satisfaction</li>
+      <h1>Professional digital solutions for your&nbsp;business</h1>
+      <p class="sx-lead">One accountable team for software, web and mobile apps, branding and hosting. Choose what you need, book a free consultation, and we turn it into a clear written proposal.</p>
+      <div class="sx-cta">
+        {% if cart_count %}<a class="btn btn-green" href="{% url 'book_service' %}">Review Booking ({{ cart_count }}) <svg class="ic"><use href="#i-arrow"/></svg></a>{% else %}<a class="btn btn-green" href="#catalog">Choose Services <svg class="ic"><use href="#i-arrow"/></svg></a>{% endif %}
+        <a class="btn btn-outline" href="{% url 'quote' %}">Request a Quote</a>
+      </div>
+      <ul class="sx-trust">
+        <li><svg><use href="#i-shield"/></svg><span><b>Quality work</b>Built, tested and secured</span></li>
+        <li><svg><use href="#i-clock"/></svg><span><b>On-time delivery</b>Phases with clear dates</span></li>
+        <li><svg><use href="#i-users"/></svg><span><b>Client satisfaction</b>You approve every phase</span></li>
       </ul>
     </div>
-    <figure class="sg-media">
-      <picture>
-        <source media="(prefers-reduced-motion: reduce)" srcset="{% static 'img/services-showcase-still.jpg' %}">
-        <img src="{% static 'img/services-showcase.gif' %}" width="552" height="308" fetchpriority="high" alt="Universe Tech services: software development, web and mobile applications, branding and design, and hosting">
-      </picture>
-    </figure>
+    <aside class="sx-panel" aria-label="Service areas">
+      <p class="sx-panel-title">What we build and run for you</p>
+      <ul>
+        {% for c in categories %}<li><a href="#{{ c.slug }}">
+          <span class="sx-pi">{% include '_cat_icon.html' %}</span>
+          <span class="sx-pt"><b>{{ c.name }}</b><em>{{ c.services.all|length }} service{{ c.services.all|length|pluralize }}</em></span>
+          <svg class="sx-pa"><use href="#i-arrow"/></svg>
+        </a></li>{% endfor %}
+      </ul>
+    </aside>
   </div>
 </section>
 
-<!-- WHAT WE OFFER -->
-<section class="white sp-offer">
+<!-- AT A GLANCE -->
+<section class="sx-facts" aria-label="At a glance">
+  <ul>
+    <li><b>{{ service_count }}</b><span>Services in {{ categories|length }} focus areas</span></li>
+    <li><b>Free</b><span>Consultation, no obligation</span></li>
+    <li><b>Written</b><span>Proposal and signed contract</span></li>
+    <li><b>Per phase</b><span>You pay after you approve</span></li>
+  </ul>
+</section>
+
+<!-- AREA TABS (stay visible while scrolling the catalog) -->
+<nav class="sx-tabs" aria-label="Service areas" data-sx-tabs>
+  <div class="sx-tabs-in">
+    {% for c in categories %}<a href="#{{ c.slug }}" data-sx-tab="{{ c.slug }}">{{ c.name }} <span>{{ c.services.all|length }}</span></a>{% endfor %}
+  </div>
+</nav>
+
+<!-- CATALOG -->
+<div class="sx-catalog" id="catalog" data-sv-cart>
+  <div class="wrap sx-wrap">
+    <div class="sx-intro">
+      <h2>Choose your services</h2>
+      <p>Press <b>Add to booking</b> on every service you need, then review your booking and choose a time. A free account is needed to confirm it. Press <b>See details</b> to read exactly what is included.</p>
+    </div>
+
+    {% for c in categories %}
+    <section class="sx-cat" id="{{ c.slug }}" data-sx-cat>
+      <aside class="sx-side">
+        <div class="sx-side-in">
+          <span class="sx-num">{{ forloop.counter|stringformat:"02d" }}</span>
+          <span class="sx-ico">{% include '_cat_icon.html' %}</span>
+          <h3>{{ c.name }}</h3>
+          <p class="sx-tagline">{{ c.tagline }}</p>
+          {% if c.overview %}<p class="sx-over">{{ c.overview }}</p>{% endif %}
+          <p class="sx-count">{{ c.services.all|length }} service{{ c.services.all|length|pluralize }}</p>
+        </div>
+      </aside>
+
+      <div class="sx-list">
+        {% for s in c.services.all %}
+        <article class="sx-row{% if s.pk in cart_ids %} is-picked{% endif %}" data-sv-card>
+          <div class="sx-main">
+            <div class="sx-title">
+              <h4>{{ s.name }}</h4>
+              {% if s.timeline %}<span class="sx-time"><svg><use href="#i-clock"/></svg>{{ s.timeline }}</span>{% endif %}
+              <span class="sx-added" data-sv-tag{% if s.pk not in cart_ids %} hidden{% endif %}><svg><use href="#i-check"/></svg>Added</span>
+            </div>
+            {% if s.summary %}<p class="sx-sum">{{ s.summary }}</p>{% endif %}
+            {% if s.description or s.deliverable_list %}
+            <details class="sx-more">
+              <summary>See details</summary>
+              <div class="sx-detail">
+                <div>
+                  {% if s.description %}<p class="sx-desc">{{ s.description }}</p>{% endif %}
+                  {% if s.best_for %}<p class="sx-best"><b>Best for:</b> {{ s.best_for }}</p>{% endif %}
+                </div>
+                {% if s.deliverable_list %}
+                <div>
+                  <p class="sx-lbl">What you get</p>
+                  <ul class="sx-checks">{% for d in s.deliverable_list %}<li><svg><use href="#i-check"/></svg>{{ d }}</li>{% endfor %}</ul>
+                </div>
+                {% endif %}
+              </div>
+            </details>
+            {% endif %}
+          </div>
+          <div class="sx-aside">
+            <form method="post" class="sx-cart-form" data-cart-form data-add-url="{% url 'cart_add' s.slug %}" data-remove-url="{% url 'cart_remove' s.slug %}" action="{% if s.pk in cart_ids %}{% url 'cart_remove' s.slug %}{% else %}{% url 'cart_add' s.slug %}{% endif %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm {% if s.pk in cart_ids %}btn-outline{% else %}btn-green{% endif %}" data-cart-btn aria-pressed="{% if s.pk in cart_ids %}true{% else %}false{% endif %}">
+                <span data-cart-label>{% if s.pk in cart_ids %}Remove from booking{% else %}Add to booking{% endif %}</span>
+              </button>
+            </form>
+            <a class="sx-quote" href="{% url 'quote' %}?service={{ s.slug }}">Get a quote</a>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+    {% empty %}
+    <p class="muted center">Services will appear here. Add them in the admin, or run <code>python manage.py seed_services</code>.</p>
+    {% endfor %}
+  </div>
+
+  <div class="sv-bar{% if cart_ids %} is-on{% endif %}" data-sv-bar role="region" aria-label="Your booking">
+    <div class="sv-bar-in">
+      <p><b data-sv-count>{{ cart_ids|length }}</b> <span data-sv-label>service{{ cart_ids|length|pluralize }} in your booking</span></p>
+      <div class="sv-bar-btns">
+        <form method="post" action="{% url 'cart_clear' %}">{% csrf_token %}<button type="submit" class="sv-bar-clear">Clear</button></form>
+        <a class="btn btn-gold btn-sm" href="{% url 'book_service' %}">Review booking <svg class="ic"><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW BOOKING WORKS -->
+<section class="white sv-how" id="how-booking-works">
   <div class="wrap">
     <div class="sec-head">
-      <p class="eyebrow both">Our Services</p>
-      <h2 class="big">What We Offer</h2>
-      <p class="sub">We specialize in key areas of digital technology, each designed to give your business the tools it needs to grow, innovate and stay ahead.</p>
+      <p class="eyebrow both">From First Call to Launch</p>
+      <h2 class="big">How Booking a Service Works</h2>
+      <p class="sub">A clear path with no surprises. You always know what happens next, what it costs and what you are approving.</p>
     </div>
-
-    <div class="sp-cards">
-      {% for c in categories %}
-      <article class="sp-card" id="{{ c.slug }}">
-        <div class="sp-body">
-          <div class="sp-top">
-            <span class="ico">
-              <svg>{% if 'host' in c.slug %}<use href="#i-cloud"/>{% elif 'brand' in c.slug %}<use href="#i-brand"/>{% elif 'soft' in c.slug %}<use href="#i-code"/>{% else %}<use href="#i-devices"/>{% endif %}</svg>
-            </span>
-            <span class="num">{{ forloop.counter|stringformat:"02d" }}</span>
-          </div>
-          <h3>{{ c.name }}</h3>
-          <p class="desc">{{ c.tagline }}</p>
-          <ul class="checks">
-            {% for s in c.services.all %}
-            <li><svg><use href="#i-check"/></svg><a href="{% url 'quote' %}?service={{ s.slug }}" title="Request a quote for {{ s.name }}">{{ s.name }}</a></li>
-            {% endfor %}
-          </ul>
-          <a class="btn btn-green btn-sm" href="{% url 'quote' %}">Request a Quote <svg class="ic"><use href="#i-arrow"/></svg></a>
-        </div>
-        <div class="sp-shot">
-          <img alt="" src="{% if 'host' in c.slug %}{% static 'img/sp-hosting.jpg' %}{% elif 'brand' in c.slug %}{% static 'img/sp-brand.jpg' %}{% elif 'soft' in c.slug %}{% static 'img/sp-software.jpg' %}{% else %}{% static 'img/sp-webmobile.jpg' %}{% endif %}">
-        </div>
-      </article>
-      {% empty %}
-      <p class="muted">Services will appear here. Add them in the admin, or run <code>python manage.py seed_services</code>.</p>
-      {% endfor %}
-    </div>
+    <ol class="sv-steps">
+      {% for t, d in process %}<li><span class="sv-step-n">{{ forloop.counter|stringformat:"02d" }}</span><h3>{{ t }}</h3><p>{{ d }}</p></li>{% endfor %}
+    </ol>
   </div>
 </section>
 
-<!-- WHY CHOOSE US -->
-<section class="mint sp-why">
-  <svg class="wave wave-l" viewBox="0 0 180 130" preserveAspectRatio="none" aria-hidden="true"><path d="M0 130V50C40 45 80 20 130 0c-30 40-20 90 50 130z" fill="#2b1d10" opacity=".9"/><path d="M0 70C50 70 90 40 140 0" fill="none" stroke="#c8982e" stroke-width="1.5"/></svg>
-  <svg class="wave wave-r" viewBox="0 0 180 130" preserveAspectRatio="none" aria-hidden="true"><path d="M180 130V60C140 55 100 30 50 0c30 40 20 90-50 130z" fill="#2b1d10" opacity=".85"/><path d="M180 80C130 80 90 50 40 10" fill="none" stroke="#c8982e" stroke-width="1.5"/></svg>
-  <div class="wrap why-grid">
-    <div class="why-intro">
-      <p class="eyebrow gold-e2">Why Choose Us</p>
-      <h2>Your Trusted Tech Partner</h2>
-      <p>We combine creativity, technology and dedication to deliver solutions that make a real difference.</p>
+<!-- INCLUDED + PRICING -->
+<section class="white sv-incl">
+  <div class="wrap sv-incl-grid">
+    <div>
+      <p class="eyebrow line">Included With Every Service</p>
+      <h2 class="big">Professional From Day One</h2>
+      <ul class="checks sv-incl-list">
+        <li><svg><use href="#i-check"/></svg>Written proposal with scope, phases and price</li>
+        <li><svg><use href="#i-check"/></svg>Online contract, signed and protected from later changes</li>
+        <li><svg><use href="#i-check"/></svg>Client portal to follow progress, files and invoices</li>
+        <li><svg><use href="#i-check"/></svg>Pay per phase, only after you approve</li>
+        <li><svg><use href="#i-check"/></svg>Support tickets and free fixes in the warranty period</li>
+      </ul>
     </div>
-    <ul class="why-items">
-      <li><svg><use href="#i-bulb"/></svg><b>Experienced<br>Team</b><span>Skilled professionals passionate about technology.</span></li>
-      <li><svg><use href="#i-shield"/></svg><b>Reliable<br>&amp; Secure</b><span>Your data and ideas are always protected.</span></li>
-      <li><svg><use href="#i-clock"/></svg><b>On-Time<br>Delivery</b><span>We respect your time and deadlines.</span></li>
-      <li><svg><use href="#i-headset"/></svg><b>Ongoing<br>Support</b><span>We're with you beyond launch.</span></li>
-    </ul>
+    <aside class="sv-price-card">
+      <h3>Wondering about cost?</h3>
+      <p>See where our packages start, in Rwandan francs. Every project is finalised in a written proposal after we talk.</p>
+      <a class="btn btn-gold" href="{% url 'pricing' %}">View Pricing <svg class="ic"><use href="#i-arrow"/></svg></a>
+    </aside>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="mint sv-faq" id="booking-faq">
+  <div class="wrap narrow-faq">
+    <div class="sec-head">
+      <p class="eyebrow both">Booking Questions</p>
+      <h2 class="big">Before You Book</h2>
+    </div>
+    {% for q, a in faq %}
+    <details class="sv-q"><summary>{{ q }}</summary><p>{{ a }}</p></details>
+    {% endfor %}
+    <p class="sv-more"><a class="textlink" href="{% url 'faq' %}">More questions and answers</a></p>
   </div>
 </section>
 
@@ -90,10 +186,13 @@
       <svg class="plane"><use href="#i-plane"/></svg>
       <div>
         <h2>Ready to Work With Us?</h2>
-        <p>Let's discuss your project and turn your ideas into reality.</p>
+        <p>Book a free consultation and let's turn your idea into reality.</p>
       </div>
     </div>
-    <a class="btn btn-gold" href="{% url 'quote' %}">Get a Quote <svg class="ic"><use href="#i-arrow"/></svg></a>
+    <div class="cta-row">
+      {% if cart_count %}<a class="btn btn-gold" href="{% url 'book_service' %}">Review Booking ({{ cart_count }}) <svg class="ic"><use href="#i-arrow"/></svg></a>{% else %}<a class="btn btn-gold" href="#catalog">Choose Services <svg class="ic"><use href="#i-arrow"/></svg></a>{% endif %}
+      <a class="btn btn-outline cta-alt" href="{% url 'quote' %}">Get a Quote</a>
+    </div>
   </div>
 </section>
 {% endblock %}

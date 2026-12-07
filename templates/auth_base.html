@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% comment %}Shared layout for login, sign-up, password and two-factor pages: photo panel on the left, form on the right.
+Child templates fill: title, au_kicker, au_headline, au_points (optional), au_title, au_sub, au_main.{% endcomment %}
+{% block content %}
+<section class="au-sec">
+  <div class="au-card">
+    <aside class="au-side">
+      <div class="au-side-in">
+        <span class="au-kicker">{% block au_kicker %}Client portal{% endblock %}</span>
+        <div class="au-side-body">
+          <h2>{% block au_headline %}Your projects, proposals and invoices in one place{% endblock %}</h2>
+          {% block au_points %}
+          <ul class="au-points">
+            <li><svg><use href="#i-check"/></svg>Review proposals and sign contracts online</li>
+            <li><svg><use href="#i-check"/></svg>Approve each phase and pay by MoMo or bank</li>
+            <li><svg><use href="#i-check"/></svg>Get an alert the moment something needs you</li>
+          </ul>
+          {% endblock %}
+        </div>
+      </div>
+    </aside>
+    <div class="au-main">
+      <h1>{% block au_title %}{% endblock %}</h1>
+      <p class="au-sub">{% block au_sub %}{% endblock %}</p>
+      {% block au_main %}{% endblock %}
+    </div>
+  </div>
+</section>
+{% endblock %}

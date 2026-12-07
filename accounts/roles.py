@@ -8,15 +8,15 @@ EDIT = (V, A, C)            # no delete
 
 ROLES = {
     "Sales": {
-        "quotes": {"quoterequest": FULL, "leadnote": FULL, "quotation": EDIT, "quotationitem": EDIT},
-        "proposals": {"proposal": EDIT, "proposalphase": FULL},
+        "quotes": {"quoterequest": FULL, "leadnote": FULL},
+        "proposals": {"proposal": EDIT, "proposalphase": FULL, "proposalmessage": (V, A)},
         "services": {"service": (V,), "servicecategory": (V,)},
         "contracts": {"contract": (V,)},
     },
     "Project Manager": {
         "projects": {"project": EDIT, "milestone": EDIT, "deliverable": FULL, "projectupdate": EDIT},
         "contracts": {"contract": EDIT},
-        "proposals": {"proposal": (V,), "proposalphase": (V,)},
+        "proposals": {"proposal": (V,), "proposalphase": (V,), "proposalmessage": (V,)},
         "support": {"ticket": EDIT, "ticketmessage": EDIT},
         "billing": {"invoice": (V,), "invoiceitem": (V,)},
     },
@@ -24,7 +24,7 @@ ROLES = {
         "billing": {"invoice": EDIT, "invoiceitem": FULL},
         "contracts": {"contract": (V,)},
         "projects": {"project": (V,), "milestone": (V,)},
-        "proposals": {"proposal": (V,), "proposalphase": (V,)},
+        "proposals": {"proposal": (V,), "proposalphase": (V,), "proposalmessage": (V,)},
     },
     "Support": {
         "support": {"ticket": EDIT, "ticketmessage": EDIT},

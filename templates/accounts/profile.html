@@ -1,13 +1,41 @@
 {% extends "base.html" %}
 {% block title %}Profile &amp; settings | Universe Tech{% endblock %}
 {% block content %}
-<section class="ivory page-head"><div class="wrap narrow"><h1>Profile &amp; settings</h1></div></section>
-<section class="ivory"><div class="wrap narrow">
-  <form method="post" class="form">{% csrf_token %}
-    {% for f in form %}<div class="field {% if f.field.widget.input_type == 'checkbox' %}check{% endif %}">{% if f.field.widget.input_type == 'checkbox' %}<label>{{ f }} {{ f.label }}</label>{% else %}{{ f.label_tag }}{{ f }}{% endif %}{% for e in f.errors %}<p class="err">{{ e }}</p>{% endfor %}</div>{% endfor %}
-    <p class="muted small">Alerts always appear on the website. Switching emails off only stops the email copies.</p>
-    <button class="btn btn-gold" type="submit">Save</button>
-    <a class="btn btn-outline" href="{% url 'password_change' %}">Change password</a>
-  </form>
-</div></section>
+<section class="pb pb-sm">
+  <div class="pb-in">
+    <div>
+      <p class="eyebrow">My account</p>
+      <h1>Profile &amp; settings</h1>
+      <p>Keep your details up to date so we can reach you about your projects.</p>
+    </div>
+  </div>
+</section>
+
+<section class="pd pf">
+  <div class="pf-grid">
+    <aside class="pf-side">
+      <div class="pf-avatar" aria-hidden="true">{{ user.first_name|default:user.username|slice:":1"|upper }}</div>
+      <h2>{{ user.get_full_name|default:user.username }}</h2>
+      <p class="muted">{{ user.email }}</p>
+      <ul class="pf-links">
+        <li><a href="{% url 'dashboard' %}">My dashboard</a></li>
+        <li><a href="{% url 'password_change' %}">Change password</a></li>
+        <li><a href="{% url 'notifications' %}">My alerts</a></li>
+        <li><a href="{% url 'ticket_new' %}">Contact support</a></li>
+      </ul>
+    </aside>
+
+    <div class="pf-main">
+      <h2>Your details</h2>
+      <form method="post" class="au-form pf-form">{% csrf_token %}
+        {% for f in form %}<div class="field {% if f.field.widget.input_type == 'checkbox' %}check{% endif %}">{% if f.field.widget.input_type == 'checkbox' %}<label>{{ f }} {{ f.label }}</label>{% else %}{{ f.label_tag }}{{ f }}{% endif %}{% for e in f.errors %}<p class="err">{{ e }}</p>{% endfor %}</div>{% endfor %}
+        <p class="muted small">Alerts always appear on the website. Switching emails off only stops the email copies.</p>
+        <div class="pf-actions">
+          <button class="btn btn-gold" type="submit">Save changes</button>
+          <a class="btn btn-outline" href="{% url 'password_change' %}">Change password</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
 {% endblock %}

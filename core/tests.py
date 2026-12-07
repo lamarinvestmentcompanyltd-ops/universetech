@@ -140,6 +140,79 @@ class JourneyTests(TestCase):
         self.client.post(reverse("proposal_respond", args=[self.p.pk]), {"action": "accept"})
         self.p.refresh_from_db(); self.assertEqual(self.p.status, "sent")      # expired: cannot accept
 
+    def test_validity_starts_when_sent(self):
+        """A draft that waited weeks must not arrive already expired (the client could not accept it)."""
+        Proposal.objects.filter(pk=self.p.pk).update(valid_until=timezone.localdate() - timedelta(days=5))
+        self.p.refresh_from_db()
+        proposal_services.send_proposal(self.p); self.p.refresh_from_db()
+        self.assertGreaterEqual(self.p.valid_until, timezone.localdate() + timedelta(days=13))
+        self.login(self.client_user)
+        self.assertContains(self.client.get(reverse("proposal", args=[self.p.pk])), "Accept proposal")
+
+    def test_negotiation_thread_and_alerts(self):
+        proposal_services.send_proposal(self.p)
+        self.login(self.client_user)
+        url = reverse("proposal_respond", args=[self.p.pk])
+        self.client.post(url, {"action": "question", "comment": ""})                   # empty question: nothing happens
+        self.assertEqual(self.p.messages.count(), 0)
+        self.client.post(url, {"action": "question", "comment": "Can we add a blog?"})
+        self.p.refresh_from_db()
+        self.assertEqual((self.p.status, self.p.messages.count()), ("sent", 1))        # a question does not close the proposal
+        self.assertTrue(Notification.objects.filter(user=self.staff, message__contains="Question on proposal").exists())
+
+        # staff reply -> client is alerted on the website and sees it in the discussion
+        m = proposal_services.add_message(self.p, "Yes, for 80,000 RWF more.", "reply", author=self.staff, is_staff=True)
+        proposal_services.notify_reply(m)
+        self.assertTrue(Notification.objects.filter(user=self.client_user, message__contains="replied about proposal").exists())
+        r = self.client.get(reverse("proposal", args=[self.p.pk]))
+        self.assertContains(r, "Can we add a blog?")
+        self.assertContains(r, "for 80,000 RWF more")
+        self.assertContains(r, "Accept proposal")
+
+        # change request -> status changes, but the client can keep writing; accepting is blocked until the new version
+        self.client.post(url, {"action": "changes", "comment": "Please add the blog"})
+        self.p.refresh_from_db(); self.assertEqual(self.p.status, "changes")
+        self.client.post(url, {"action": "accept"})
+        self.p.refresh_from_db(); self.assertEqual(self.p.status, "changes")
+        self.client.post(url, {"action": "question", "comment": "When will the new version come?"})
+        self.assertEqual(self.p.messages.count(), 4)
+        self.assertContains(self.client.get(reverse("proposal", args=[self.p.pk])), "We are revising this proposal")
+
+        # staff send the revision; the client accepts with a comment, which is kept in the discussion
+        proposal_services.send_proposal(self.p); self.p.refresh_from_db()
+        self.assertEqual((self.p.status, self.p.version), ("sent", 2))
+        self.client.post(url, {"action": "accept", "comment": "Perfect, thank you"})
+        self.p.refresh_from_db(); self.assertEqual(self.p.status, "accepted")
+        self.assertTrue(self.p.messages.filter(kind="accept", version=2).exists())
+        self.assertEqual(self.client.post(url, {"action": "question", "comment": "x"}).status_code, 404)   # closed
+
+    def test_other_clients_cannot_write_on_my_proposal(self):
+        proposal_services.send_proposal(self.p)
+        self.login(self.other)
+        r = self.client.post(reverse("proposal_respond", args=[self.p.pk]), {"action": "question", "comment": "hi"})
+        self.assertEqual(r.status_code, 404)
+        self.assertEqual(self.p.messages.count(), 0)
+
+    def test_contract_company_signature_and_take_back(self):
+        proposal_services.send_proposal(self.p)
+        self.login(self.client_user)
+        self.client.post(reverse("proposal_respond", args=[self.p.pk]), {"action": "accept"})
+        self.p.refresh_from_db(); c = self.p.contract
+        contract_services.send_contract(c, by=self.staff); c.refresh_from_db()
+        self.assertEqual(c.status, "sent"); self.assertIsNotNone(c.company_signed_at)       # Universe Tech signed first
+        # staff take it back to edit after the client's questions: signature removed, hidden from client
+        contract_services.withdraw_to_draft(c, by=self.staff); c.refresh_from_db()
+        self.assertEqual((c.status, c.company_signed_at), ("draft", None))
+        self.assertEqual(self.client.get(reverse("contract", args=[c.pk])).status_code, 404)
+        self.assertTrue(Notification.objects.filter(user=self.client_user, message__contains="making changes").exists())
+        # sent again: client signs, project starts
+        contract_services.send_contract(c, by=self.staff)
+        self.client.post(reverse("contract_sign", args=[c.pk]), {"signed_name": "Amina Kamali", "agree": "1"})
+        c.refresh_from_db(); self.assertEqual(c.status, "signed")
+        self.assertTrue(Project.objects.filter(contract=c).exists())
+        with self.assertRaises(ValueError):
+            contract_services.withdraw_to_draft(c)                                          # signed contracts are final
+
     def test_private_files_and_staff_preview(self):
         proposal_services.send_proposal(self.p)
         self.login(self.staff)
@@ -190,13 +263,16 @@ class AdminTests(TestCase):
                 "payment_terms": "x", "valid_until": "2030-01-01",
                 "phases-TOTAL_FORMS": 1, "phases-INITIAL_FORMS": 0, "phases-MIN_NUM_FORMS": 0,
                 "phases-MAX_NUM_FORMS": 1000, "phases-0-title": "Build", "phases-0-duration_days": 10,
-                "phases-0-amount": 500000, "phases-0-order": 0}
+                "phases-0-amount": 500000, "phases-0-order": 0,
+                "messages-TOTAL_FORMS": 1, "messages-INITIAL_FORMS": 0, "messages-MIN_NUM_FORMS": 0,
+                "messages-MAX_NUM_FORMS": 1000, "messages-0-body": "Thank you for your interest."}
         r = self.client.post(reverse("admin:proposals_proposal_add"), data)
         self.assertEqual(r.status_code, 302)
         p = Proposal.objects.get(title="App")
         self.assertEqual(p.status, "sent")
         self.assertEqual(p.total, 500000)
         self.assertTrue(Notification.objects.filter(user=self.cl, kind="proposal").exists())
+        self.assertTrue(p.messages.filter(is_staff=True, kind="reply", body__startswith="Thank you").exists())
 
         # admin action: send contract; invoice admin action: send + confirm
         p.status = "accepted"; p.save()

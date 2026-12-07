@@ -1,18 +1,14 @@
 from django.conf import settings
 from django.contrib import messages
 from django.db.models import Prefetch
-from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.core.mail import send_mail
 from core.utils import client_ip
 from notifications.utils import notify_staff
-from django.shortcuts import get_object_or_404, render, redirect
+from django.shortcuts import render, redirect
 from django.urls import reverse
-from django.views.decorators.http import require_POST
-from projects.models import Project
 from services.models import Service, ServiceCategory
 from .forms import QuoteForm
-from .models import Quotation
 
 def request_quote(request):
     selected = set()
@@ -55,24 +51,3 @@ def request_quote(request):
     categories = ServiceCategory.objects.prefetch_related(
         Prefetch("services", queryset=Service.objects.filter(is_active=True)))
     return render(request, "quote.html", {"form": form, "categories": categories, "selected": selected})
-
-@login_required
-def quotation_detail(request, pk):
-    q = get_object_or_404(Quotation.objects.exclude(status="draft"), pk=pk, client=request.user)
-    return render(request, "quotes/quotation_detail.html", {"q": q})
-
-@login_required
-@require_POST
-def quotation_respond(request, pk):
-    q = get_object_or_404(Quotation, pk=pk, client=request.user, status="sent")
-    if request.POST.get("action") == "accept":
-        q.status = "accepted"
-        q.save(update_fields=["status"])
-        project, _ = Project.objects.get_or_create(
-            quotation=q, defaults={"client": request.user, "title": q.title})
-        messages.success(request, "Quotation accepted. Your project has been created.")
-        return redirect("project", pk=project.pk)
-    q.status = "declined"
-    q.save(update_fields=["status"])
-    messages.success(request, "Quotation declined.")
-    return redirect("dashboard")

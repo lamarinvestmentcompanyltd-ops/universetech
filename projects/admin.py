@@ -38,7 +38,7 @@ class ProjectAdmin(admin.ModelAdmin):
     inlines = [MilestoneInline, UpdateInline]
     readonly_fields = ("contract", "completed_at", "client_view")
     fields = ("client", "title", "description", "status", "manager", "start_date", "target_date", "contract",
-              "quotation", "completed_at", "client_view")
+              "completed_at", "client_view")
 
     @admin.display(description="Progress")
     def progress_pct(self, obj):

@@ -36,25 +36,38 @@
     {% if p.assumptions %}<h2>What we need from you</h2>{{ p.assumptions|linebreaks }}{% endif %}
     {% if p.exclusions %}<h2>Not included</h2>{{ p.exclusions|linebreaks }}{% endif %}
     {% if p.payment_terms %}<h2>Payment terms</h2>{{ p.payment_terms|linebreaks }}{% endif %}
+
+    {% if thread %}<div class="no-print" id="discussion"><h2>Discussion</h2>
+      {% for m in thread %}<div class="bubble {% if m.is_staff %}staff{% endif %}"><div class="row"><strong>{% if m.is_staff %}Universe Tech{% elif preview %}{{ p.client.get_full_name|default:p.client.username }}{% else %}You{% endif %}</strong><span class="muted">{{ m.get_kind_display }}{% if m.version > 1 %} · version {{ m.version }}{% endif %} · {{ m.created|date:"j M Y, H:i" }}</span></div>{{ m.body|linebreaks }}</div>{% endfor %}
+    </div>{% endif %}
   </article>
 
   <aside class="doc-actions no-print">
     {% if p.can_respond and not preview %}
       <h3>Your decision</h3>
+      <p class="muted small">Happy with it? Accept and we prepare your contract. Not sure yet? Ask a question or request changes, we answer here and alert you.</p>
       <form method="post" action="{% url 'proposal_respond' p.pk %}" class="form">{% csrf_token %}
-        <div class="field"><label for="pc">Comment (required if you want changes)</label><textarea id="pc" name="comment" rows="4"></textarea></div>
+        <div class="field"><label for="pc">Your message (needed for a question or changes)</label><textarea id="pc" name="comment" rows="4" maxlength="2000"></textarea></div>
         <button class="btn btn-gold" name="action" value="accept" data-confirm="Accept this proposal? We will then prepare your contract.">Accept proposal</button>
+        <button class="btn btn-outline" name="action" value="question">Ask a question</button>
         <button class="btn btn-outline" name="action" value="changes">Request changes</button>
         <button class="btn btn-dark" name="action" value="decline" data-confirm="Decline this proposal?">Decline</button>
+      </form>
+    {% elif can_ask %}
+      {% if p.is_expired %}<p class="note"><b>This proposal has expired.</b> <span class="muted">Send us a message and we will refresh it for you.</span></p>
+      {% else %}<p class="note"><b>We are revising this proposal.</b> <span class="muted">You will be alerted when the new version is ready. You can still write to us.</span></p>{% endif %}
+      <form method="post" action="{% url 'proposal_respond' p.pk %}" class="form">{% csrf_token %}
+        <div class="field"><label for="pc">Your message</label><textarea id="pc" name="comment" rows="4" maxlength="2000" required></textarea></div>
+        <button class="btn btn-gold" name="action" value="question">Send message</button>
       </form>
     {% elif p.status == "accepted" %}
       <p><span class="badge b-accepted">Accepted</span> {{ p.responded_at|date:"j M Y" }}</p>
       {% if contract %}<a class="btn btn-gold" href="{% url 'contract' contract.pk %}">{% if contract.status == "sent" %}Review and sign contract{% else %}View contract{% endif %}</a>
       {% else %}<p class="muted">We are preparing your contract. You will be notified when it is ready to sign.</p>{% endif %}
     {% elif p.status == "declined" %}<p class="muted">You declined this proposal.</p>
-    {% elif preview %}<p class="muted">Client actions appear here.</p>{% endif %}
+    {% elif preview %}<p class="muted">Client actions appear here. Reply to the client in the admin, under "Discussion with the client".</p>{% endif %}
     <button class="btn btn-outline" type="button" data-print>Print / save as PDF</button>
-    <a class="btn btn-outline" href="{% url 'ticket_new' %}">Ask a question</a>
+    {% if not can_ask and not preview %}<a class="btn btn-outline" href="{% url 'ticket_new' %}">Contact support</a>{% endif %}
   </aside>
 </div></section>
 {% endblock %}

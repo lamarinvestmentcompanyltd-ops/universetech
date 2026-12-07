@@ -8,7 +8,6 @@ class Project(models.Model):
     STATUS = [("planning", "Planning"), ("in_progress", "In progress"), ("review", "In review"),
               ("completed", "Completed"), ("on_hold", "On hold")]
     client = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="projects")
-    quotation = models.OneToOneField("quotes.Quotation", null=True, blank=True, on_delete=models.SET_NULL)
     contract = models.OneToOneField("contracts.Contract", null=True, blank=True, on_delete=models.SET_NULL,
                                     related_name="project")
     manager = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,

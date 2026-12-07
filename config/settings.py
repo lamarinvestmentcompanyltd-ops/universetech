@@ -93,6 +93,7 @@ TEMPLATES = [{
         "django.contrib.messages.context_processors.messages",
         "notifications.context.unread",
         "core.context.site",
+        "services.context.booking_cart",
     ]},
 }]
 DATABASES = {"default": dj_database_url.config(default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}")}
@@ -240,11 +241,13 @@ STAFF_2FA_HOURS = 12
 LOGIN_MAX_FAILURES = 5          # wrong passwords per username+IP before a temporary lock
 LOGIN_LOCK_MINUTES = 15
 
-# Shared throttle storage (works across gunicorn workers on one server). Use Redis if you scale to several servers.
+# Shared throttle storage (rate limits, login lock-outs). It lives in the database, so every gunicorn worker and every
+# container sees the same counters and they survive redeploys. The table is created by `migrate` (and `setup_site`); if it is ever missing the site falls back to memory instead of failing.
 CACHES = {"default": {
-    "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
-    "LOCATION": os.environ.get("CACHE_DIR", "/tmp/universe_tech_cache"),
-    "TIMEOUT": 3600}}
+    "BACKEND": "core.cache.SafeDatabaseCache",
+    "LOCATION": "ut_cache",
+    "TIMEOUT": 3600,
+    "OPTIONS": {"MAX_ENTRIES": 20000, "CULL_FREQUENCY": 4}}}
 if TESTING:
     CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
 

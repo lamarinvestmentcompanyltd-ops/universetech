@@ -8,7 +8,7 @@ from django.contrib.auth.models import Group
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase, RequestFactory, override_settings
+from django.test import TestCase, TransactionTestCase, RequestFactory, override_settings
 from django.urls import reverse
 
 from accounts import totp
@@ -305,3 +305,18 @@ class MiscHardening(Base):
         self.assertEqual(self.client.post(reverse("invoice_pay", args=[self.inv.pk]),
                                           {"method": "momo", "reference": "x"}).status_code, 404)
         self.c.refresh_from_db(); self.assertEqual(self.c.status, "sent")
+
+
+class SafeCacheTests(TransactionTestCase):
+    """A missing cache table must never produce a 500 (e.g. login) - it falls back to memory."""
+
+    def test_missing_table_falls_back_to_memory(self):
+        from core.cache import SafeDatabaseCache
+        c = SafeDatabaseCache("no_such_cache_table", {})
+        self.assertIsNone(c.get("a"))
+        c.set("a", 1, 60)
+        self.assertEqual(c.get("a"), 1)
+        self.assertTrue(c.add("b", 1, 60))
+        self.assertEqual(c.incr("b"), 2)
+        c.delete("a")
+        self.assertIsNone(c.get("a"))

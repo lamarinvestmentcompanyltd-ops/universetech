@@ -10,7 +10,7 @@ class ContractAdmin(admin.ModelAdmin):
     list_display = ("number", "title", "client", "status", "total_amount", "sent_at", "signed_at")
     list_filter = ("status",)
     search_fields = ("number", "title", "client__username", "client__email", "signed_name")
-    actions = ["send_to_client", "regenerate_text"]
+    actions = ["send_to_client", "take_back_to_draft", "regenerate_text"]
     readonly_fields = ("number", "sent_at", "viewed_at", "company_signed_at", "signed_name", "signed_at",
                        "signed_ip", "signature_hash", "client_view")
     fieldsets = (
@@ -42,16 +42,24 @@ class ContractAdmin(admin.ModelAdmin):
             obj.status = "draft"
         super().save_model(request, obj, form, change)
         if send_now:
-            services.send_contract(obj)
+            services.send_contract(obj, by=request.user)
             messages.success(request, "Contract sent. The client has been notified.")
 
     @admin.action(description="Send selected draft contracts to the client")
     def send_to_client(self, request, queryset):
         n = 0
         for c in queryset.filter(status="draft"):
-            services.send_contract(c)
+            services.send_contract(c, by=request.user)
             n += 1
         self.message_user(request, f"Sent {n} contract(s).")
+
+    @admin.action(description="Take back to draft to edit (sent, not yet signed)")
+    def take_back_to_draft(self, request, queryset):
+        n = 0
+        for c in queryset.filter(status="sent"):
+            services.withdraw_to_draft(c, by=request.user)
+            n += 1
+        self.message_user(request, f"Took {n} contract(s) back to draft. Edit the text, then send again.")
 
     @admin.action(description="Regenerate agreement text from the proposal (drafts only)")
     def regenerate_text(self, request, queryset):

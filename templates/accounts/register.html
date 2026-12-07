@@ -1,12 +1,16 @@
-{% extends "base.html" %}
+{% extends "auth_base.html" %}
 {% block title %}Create account | Universe Tech{% endblock %}
-{% block content %}
-<section class="ivory page-head"><div class="wrap"><h1>Create your account</h1>
-<p class="lead dark-text">Track quotations, projects and deliverables in one place.</p></div></section>
-<section class="ivory"><div class="wrap narrow">
-  <form method="post" class="form">{% csrf_token %}
-    {% for f in form %}<div class="field">{{ f.label_tag }}{{ f }}{% for e in f.errors %}<p class="err">{{ e }}</p>{% endfor %}</div>{% endfor %}
+{% block au_headline %}One account for everything we do together{% endblock %}
+{% block au_title %}Create your account{% endblock %}
+{% block au_sub %}Track proposals, contracts, projects and deliverables in one place.{% endblock %}
+{% block au_main %}
+  <form method="post" class="au-form">{% csrf_token %}
+    {% if form.non_field_errors %}<div class="au-alert" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <div class="au-fields">
+    {% for f in form %}<div class="field">{{ f.label_tag }}{{ f }}{% for e in f.errors %}<p class="err">{{ e }}</p>{% endfor %}{% if f.help_text %}<small class="au-help">{{ f.help_text|safe }}</small>{% endif %}</div>{% endfor %}
+    </div>
     <button class="btn btn-gold" type="submit">Create account</button>
   </form>
-</div></section>
+  <p class="au-alt">Already have an account? <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Log in</a></p>
 {% endblock %}

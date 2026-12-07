@@ -48,7 +48,12 @@ EXPERTISE = ["Flutter mobile apps", "Django & REST APIs", "Web platforms", "Clou
 
 
 def about(request):
+    from trust.models import TeamMember
+    people = list(TeamMember.objects.filter(is_published=True))
+    founder = next((p for p in people if p.is_founder), None)
+    team = [p for p in people if p is not founder]
     return render(request, "about.html", {
+        "founder": founder, "team": team,
         "vision": VISION, "mission": MISSION, "objectives": OBJECTIVES, "values": VALUES,
         "steps": STEPS, "why": WHY, "expertise": EXPERTISE})
 
@@ -91,7 +96,7 @@ def staff_dashboard(request):
     from contracts.models import Contract
     from projects.models import Project, Milestone, ProjectUpdate
     from proposals.models import Proposal
-    from quotes.models import QuoteRequest, Quotation
+    from quotes.models import QuoteRequest
     from support.models import Ticket
     today = timezone.localdate()
     live = QuoteRequest.objects.exclude(status__in=["won", "lost"])
@@ -120,7 +125,6 @@ def staff_dashboard(request):
         ("Overdue milestones", M.filter(due_date__lt=today).exclude(status="approved").count(), admin_url("projects_milestone"), "projects.view_milestone"),
         ("Payments to confirm", Invoice.objects.filter(status="submitted").count(), admin_url("billing_invoice", "?status__exact=submitted"), "billing.view_invoice"),
         ("Open tickets", Ticket.objects.filter(status="open").count(), admin_url("support_ticket", "?status__exact=open"), "support.view_ticket"),
-        ("Quotations awaiting reply", Quotation.objects.filter(status="sent").count(), admin_url("quotes_quotation", "?status__exact=sent"), "quotes.view_quotation"),
     ]
     can = request.user.has_perm
     stats = [(label, n, url) for label, n, url, perm in raw if can(perm)]

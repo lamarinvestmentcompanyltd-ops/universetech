@@ -22,7 +22,7 @@
 </head>
 <body class="theme-lna {% block body_class %}{% endblock %}">
 
-
+<!-- Icon sprite -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
@@ -60,6 +60,7 @@
   <nav class="menu">
     <a href="{% url 'home' %}" {% if request.path == '/' %}class="active"{% endif %}>Home</a>
     <a href="{% url 'services' %}" {% if '/services' in request.path %}class="active"{% endif %}>Services</a>
+    {% if cart_count %}<a href="{% url 'book_service' %}" class="menu-cart" aria-label="Your booking, {{ cart_count }} service{{ cart_count|pluralize }}">My Booking <span class="dot">{{ cart_count }}</span></a>{% endif %}
     <a href="{% url 'pricing' %}" {% if '/pricing' in request.path %}class="active"{% endif %}>Pricing</a>
     <a href="{% url 'portfolio' %}" {% if '/portfolio' in request.path %}class="active"{% endif %}>Portfolio</a>
     <a href="{% url 'about' %}" {% if '/about' in request.path %}class="active"{% endif %}>About</a>
@@ -70,6 +71,7 @@
       <div class="acct-menu">
         {% if user.is_staff %}<a href="{% url 'staff_dashboard' %}">Staff dashboard</a>{% endif %}
         <a href="{% url 'dashboard' %}">My dashboard</a>
+        <a href="{% url 'my_bookings' %}">My bookings</a>
         <a href="{% url 'project_list' %}">My projects</a>
         <a href="{% url 'proposal_list' %}">Proposals</a>
         <a href="{% url 'contract_list' %}">Contracts</a>

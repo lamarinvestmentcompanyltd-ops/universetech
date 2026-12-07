@@ -99,3 +99,22 @@ class ProposalPhase(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class ProposalMessage(models.Model):
+    """The discussion between the client and Universe Tech about one proposal (questions, change requests, replies)."""
+    KINDS = [("question", "Question"), ("changes", "Change request"), ("reply", "Reply"),
+             ("accept", "Accepted"), ("decline", "Declined")]
+    proposal = models.ForeignKey(Proposal, on_delete=models.CASCADE, related_name="messages")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+    is_staff = models.BooleanField(default=False)
+    kind = models.CharField(max_length=10, choices=KINDS, default="question")
+    version = models.PositiveSmallIntegerField(default=1, help_text="Proposal version when this was written.")
+    body = models.TextField("Message")
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created", "id"]
+
+    def __str__(self):
+        return f"{self.proposal.number} {self.get_kind_display()}"

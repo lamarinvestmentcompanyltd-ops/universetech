@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}About Us | Universe Tech{% endblock %}
-{% block desc %}Meet Universe Tech: our vision, mission, objectives and values, and our founder Murenzi Charles. Software, branding and hosting from Kigali, Rwanda.{% endblock %}
+{% block desc %}Meet Universe Tech: our vision, mission, objectives, values and the team behind the work. Software, branding and hosting from Kigali, Rwanda.{% endblock %}
 {% block content %}
 
 <!-- HERO (same design as Services) -->
-<section class="hero sp-hero">
+<section class="hero sp-hero sp-hero-bg">
   <div class="hero-in">
     <div class="hero-copy">
       <p class="eyebrow line">About Us</p>
-      <h1>Innovative. Reliable.<br>Always<br><span class="gold">With You</span></h1>
+      <h1>Innovative. Reliable.<br>Always <span class="gold">With You</span></h1>
       <p class="lead">Universe Tech is a Kigali-based technology company that builds software, web and mobile applications, brand identities and secure hosting for businesses that want to grow in the digital world.</p>
       <ul class="badges">
         <li><span class="bico"><svg><use href="#i-shield"/></svg></span>Quality<br>&amp; Security</li>
@@ -18,13 +18,12 @@
       </ul>
     </div>
   </div>
-  <div class="hero-media"><img src="{% static 'img/sp-hero.jpg' %}" alt="Universe Tech laptop, phone, brand notebook and mug"></div>
 </section>
 
 <!-- WHO WE ARE -->
 <section class="white ab-who">
   <div class="wrap about-grid">
-    <div class="about-img"><img src="{% static 'img/about-team.jpg' %}" alt="The Universe Tech team working together around a laptop" loading="lazy"></div>
+    <div class="about-img"><img src="{% static 'img/about-team.jpg' %}" width="1672" height="941" alt="The Universe Tech team collaborating around a laptop" loading="lazy"></div>
     <div class="ab-prose">
       <p class="eyebrow line">Who We Are</p>
       <h2 class="big">One Team for Software, Brand and Hosting</h2>
@@ -74,28 +73,46 @@
   </div>
 </section>
 
-<!-- FOUNDER -->
-<section class="dark ab-founder">
-  <div class="wrap ab-founder-grid">
-    <div class="ab-photo">
-      <img src="{% static 'img/founder.jpg' %}" alt="Murenzi Charles, founder of Universe Tech" width="800" height="1000" loading="lazy">
+<!-- TEAM -->
+{% if founder or team %}
+<section class="dark ab-team" id="team">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow both gold-e">Our Team</p>
+      <h2 class="big">The People Behind Universe Tech</h2>
     </div>
-    <div class="ab-bio">
-      <p class="eyebrow line gold-e">Meet the Founder</p>
-      <h2>Murenzi Charles</h2>
-      <p class="ab-role">Founder &amp; Lead Developer, Universe Tech</p>
-      <p>Charles is a full-stack software developer from Kigali who builds real-world platforms for the Rwandan market. He works mainly with Flutter for mobile apps and Django REST Framework for secure, scalable back-end systems, and he is completing his Bachelor's degree in Software Engineering at the Adventist University of Central Africa (AUCA).</p>
-      <p>He started Universe Tech to give local businesses a dependable technology partner: one that explains things clearly, delivers what it promises and stays around after launch. He leads the team's engineering and works directly with clients to turn their ideas into products people use every day.</p>
-      <blockquote class="ab-quote">Technology should work for the business owner, not the other way around. Our job is to make it simple, secure and worth every franc.<cite>Murenzi Charles, Founder</cite></blockquote>
-      <ul class="ab-tags" aria-label="Areas of expertise">
-        {% for e in expertise %}<li>{{ e }}</li>{% endfor %}
-      </ul>
-      <div class="cta-row">
-        <a class="btn btn-gold" href="{% url 'contact' %}">Talk to Charles <svg class="ic"><use href="#i-arrow"/></svg></a>
+    {% if founder %}
+    <article class="ab-founder-card">
+      <div class="ab-photo">
+        <img src="{% if founder.photo %}{{ founder.photo.url }}{% else %}{% static 'img/team-placeholder.jpg' %}{% endif %}" alt="{{ founder.name }}, {{ founder.title }} of Universe Tech" width="800" height="1000" loading="lazy">
       </div>
-    </div>
+      <div class="ab-bio">
+        <h3 class="ab-name">{{ founder.name }}</h3>
+        <p class="ab-role">{{ founder.title }}, Universe Tech</p>
+        {% if founder.solve %}
+        <p class="ab-solve-tag">What we came to solve</p>
+        <blockquote class="ab-quote">{{ founder.solve }}</blockquote>
+        {% endif %}
+        <div class="cta-row"><a class="btn btn-gold" href="{% url 'contact' %}">Talk to us <svg class="ic"><use href="#i-arrow"/></svg></a></div>
+      </div>
+    </article>
+    {% endif %}
+    {% if team %}
+    <ul class="tm-grid">
+      {% for m in team %}
+      <li class="tm-card">
+        <div class="tm-photo">
+          <img src="{% if m.photo %}{{ m.photo.url }}{% else %}{% static 'img/team-placeholder.jpg' %}{% endif %}" alt="{{ m.name }}, {{ m.title }}" width="600" height="750" loading="lazy">
+        </div>
+        <h3>{{ m.name }}</h3>
+        <p>{{ m.title }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
   </div>
 </section>
+{% endif %}
 
 <!-- VALUES -->
 <section class="mint ab-values">

@@ -27,22 +27,34 @@ def proposal_detail(request, pk):
     if not preview and p.viewed_at is None and p.status == "sent":
         p.viewed_at = timezone.now()
         p.save(update_fields=["viewed_at"])
-        notify_staff(f"{p.client} opened proposal {p.number}", p.title,
+        notify_staff(f"{p.client} opened proposal {p.number}{services.booking_ref(p)}", p.title,
                      reverse("admin:proposals_proposal_change", args=[p.pk]), kind="proposal")
     contract = getattr(p, "contract", None)
     if contract and (contract.status == "draft" and not request.user.is_staff):
         contract = None
-    return render(request, "proposals/detail.html", {"p": p, "preview": preview, "contract": contract})
+    return render(request, "proposals/detail.html", {
+        "p": p, "preview": preview, "contract": contract,
+        "thread": p.messages.select_related("author"),
+        "can_ask": (not preview) and p.status in ("sent", "changes")})
 
 
 @login_required
 @require_POST
-@ratelimit("proposal_respond", 20, 3600, by="user")
+@ratelimit("proposal_respond", 30, 3600, by="user")
 def proposal_respond(request, pk):
-    p = get_object_or_404(Proposal, pk=pk, client=request.user, status="sent")
+    p = get_object_or_404(Proposal, pk=pk, client=request.user, status__in=("sent", "changes"))
     action, comment = request.POST.get("action"), request.POST.get("comment", "").strip()[:2000]
-    if p.is_expired:
-        messages.error(request, "This proposal has expired. Please contact us and we will refresh it.")
+    if action == "question":                      # allowed any time while the proposal is open, even if it has expired
+        if not comment:
+            messages.error(request, "Please write your question first.")
+        else:
+            services.ask(p, request.user, comment)
+            messages.success(request, "Message sent. We will reply here and alert you.")
+    elif p.status != "sent":
+        messages.info(request, "We are revising this proposal after your request. You will be alerted when the new "
+                               "version is ready. You can still send us a message below.")
+    elif p.is_expired:
+        messages.error(request, "This proposal has expired. Send us a message and we will refresh it for you.")
     elif action == "accept":
         services.accept(p, comment)
         messages.success(request, "Proposal accepted. We will send your contract shortly.")
