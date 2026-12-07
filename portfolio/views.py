@@ -8,14 +8,26 @@ def _published():
 
 
 def case_list(request):
-    qs = _published()
+    base = _published()
     categories = ServiceCategory.objects.filter(casestudy__is_published=True).distinct()
     active = request.GET.get("category", "")
-    total = qs.count()
+    kind = request.GET.get("type", "")
+    if kind not in (CaseStudy.CLIENT, CaseStudy.OWN):
+        kind = ""
+    qs = base
     if active:
         qs = qs.filter(category__slug=active)
+    if kind:
+        qs = qs.filter(kind=kind)
+    completed = [c for c in qs if c.status == CaseStudy.COMPLETED]
+    in_progress = [c for c in qs if c.status == CaseStudy.IN_PROGRESS]
     return render(request, "portfolio/list.html", {
-        "cases": qs, "categories": categories, "active": active, "total": total})
+        "completed": completed, "in_progress": in_progress, "shown": len(completed) + len(in_progress),
+        "categories": categories, "active": active, "kind": kind, "total": base.count(),
+        "n_completed": base.filter(status=CaseStudy.COMPLETED).count(),
+        "n_progress": base.filter(status=CaseStudy.IN_PROGRESS).count(),
+        "n_own": base.filter(kind=CaseStudy.OWN).count(),
+        "n_client": base.filter(kind=CaseStudy.CLIENT).count()})
 
 
 def case_detail(request, slug):

@@ -160,7 +160,7 @@ CONTACT = {
     "phone_display": "+250 724 685 138",
     "whatsapp_only": "+250793487065",        # WhatsApp only
     "whatsapp_only_display": "+250 793 487 065",
-    "email": os.environ.get("CONTACT_EMAIL", ""),   # shown on the website; set CONTACT_EMAIL=info@universetech.rw once the mailbox exists
+    "email": os.environ.get("CONTACT_EMAIL", "univasetech@gmail.com"),   # shown on the website; set CONTACT_EMAIL=info@universetech.rw once the mailbox exists
     "address": "Gishushu, Gasabo, Kigali, Rwanda",
 }
 

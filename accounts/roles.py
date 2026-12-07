@@ -30,9 +30,13 @@ ROLES = {
         "support": {"ticket": EDIT, "ticketmessage": EDIT},
         "projects": {"project": (V,), "milestone": (V,), "projectupdate": (V,)},
     },
+    "Portfolio Manager": {          # can add, update (completed / in progress) and remove portfolio projects, nothing else
+        "portfolio": {"casestudy": FULL},
+        "services": {"servicecategory": (V,)},
+    },
     "Content Editor": {
         "services": {"service": EDIT, "servicecategory": EDIT},
-        "portfolio": {"casestudy": EDIT},
+        "portfolio": {"casestudy": FULL},
         "trust": {"testimonial": EDIT, "clientlogo": EDIT, "faqitem": EDIT, "pricingpackage": EDIT},
     },
 }

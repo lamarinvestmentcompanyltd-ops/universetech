@@ -2,11 +2,14 @@
   <div class="pf-media">
     {% include "portfolio/_thumb.html" %}
     {% if c.category %}<span class="pf-tag">{{ c.category.name }}</span>{% endif %}
+    <span class="pf-status {% if c.is_completed %}done{% else %}wip{% endif %}">{% if c.is_completed %}Completed{% else %}In progress{% endif %}</span>
   </div>
   <div class="pf-body">
-    {% if c.client_name %}<p class="pf-client">{{ c.client_name }}</p>{% endif %}
+    <p class="pf-client">{% if c.client_name %}{{ c.client_name }}{% elif c.kind == "own" %}Universe Tech &middot; Our own project{% else %}Universe Tech{% endif %}</p>
     <h3>{{ c.title }}</h3>
     <p class="pf-sum">{{ c.summary }}</p>
+    {% if c.tech_list %}<ul class="pf-tech">{% for t in c.tech_list|slice:":4" %}<li>{{ t }}</li>{% endfor %}</ul>{% endif %}
+    {% if not c.is_completed %}<div class="pf-prog" role="img" aria-label="{{ c.progress_pct }}% complete"><span style="width:{{ c.progress_pct }}%"></span><em>{{ c.progress_pct }}% complete</em></div>{% endif %}
     <span class="pf-more">View case study <svg class="ic"><use href="#i-arrow"/></svg></span>
   </div>
 </a>

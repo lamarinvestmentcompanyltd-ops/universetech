@@ -17,6 +17,12 @@ OLD_SAMPLES = ["sample-online-marketplace", "sample-ride-booking-app", "sample-c
                "sample-customer-portal"]
 
 PROJECTS = [  # slug, title, client, category, cover, summary, body
+    ("universe-tech-platform", "Universe Tech Platform", "", WM, "universe-tech",
+     "Our own website and client portal: from quote request to proposal, signed contract, project tracking and invoices, all in one place.",
+     "This is the platform you are on right now. We built it for ourselves, so that every client journey is clear from the first quote request to the final invoice.\n\n"
+     "Visitors browse services, book them and request quotes. Staff turn leads into proposals, clients accept online and sign contracts with a recorded date, time and fingerprint, and signing starts the project automatically. Clients follow milestones, approve phases and get invoices, with in-app and email alerts at every step.\n\n"
+     "Security is built in: two-factor sign-in for staff, role-based permissions, rate limiting, an audit trail and permission-checked file downloads.\n\n"
+     "Technology: Django, PostgreSQL, Railway, Cloudflare."),
     ("lamar-investment-website", "Lamar Investment Company Website", "Lamar Investment Company Ltd", WM, "lamar-website",
      "A production website for a Kigali cleaning-services company, with a quote-request system, admin tools and an FAQ chatbot.",
      "Lamar Investment Company Ltd is a cleaning-services company in Kigali. We designed, built and launched its website from start to finish under a signed proposal.\n\n"
@@ -55,6 +61,21 @@ PROJECTS = [  # slug, title, client, category, cover, summary, body
 ]
 
 
+C, O = "client", "own"
+DONE, WIP = "completed", "in_progress"
+# slug -> (status, progress %, kind, technology). Edit any of these later in Admin > Case studies.
+DETAILS = {
+    "universe-tech-platform": (WIP, 90, O, "Django, PostgreSQL, Railway, Cloudflare"),
+    "lamar-investment-website": (DONE, 100, C, "Django, Railway, Cloudflare"),
+    "lamar-brand-identity": (DONE, 100, C, "Logo, Brand guidelines, Print"),
+    "lamar-deployment-email": (DONE, 100, C, "Railway, Cloudflare DNS, SSL, Email"),
+    "joblink-gig-marketplace": (WIP, 80, O, "Flutter, Django REST, Channels, Railway"),
+    "ishare-ride-sharing": (WIP, 75, O, "Flutter, Django REST, Railway"),
+    "smartjob-job-matching": (DONE, 100, O, "Django"),
+    "autorent-fleetadmin": (DONE, 100, O, "Java Swing, MySQL"),
+}
+
+
 class Command(BaseCommand):
     help = "Add (or with --remove, delete) Universe Tech's real portfolio projects."
 
@@ -79,9 +100,14 @@ class Command(BaseCommand):
             target = media / f"{cover}.jpg"
             if not target.exists():
                 shutil.copyfile(src / f"{cover}.jpg", target)
-            _, created = CaseStudy.objects.get_or_create(slug=slug, defaults={
+            status, progress, kind, tech = DETAILS[slug]
+            obj, created = CaseStudy.objects.get_or_create(slug=slug, defaults={
                 "title": title, "client_name": client, "summary": summary, "body": body,
                 "category": ServiceCategory.objects.filter(slug=cat).first(),
-                "image": f"portfolio/{cover}.jpg", "is_published": True, "order": order})
+                "image": f"portfolio/{cover}.jpg", "is_published": True, "order": order,
+                "status": status, "progress": progress, "kind": kind, "tech_stack": tech})
+            if not created and not obj.tech_stack:       # existing row from before: fill the new fields once, never overwrite later edits
+                obj.status, obj.progress, obj.kind, obj.tech_stack = status, progress, kind, tech
+                obj.save(update_fields=["status", "progress", "kind", "tech_stack"])
             added += created
         self.stdout.write(self.style.SUCCESS(f"Portfolio ready ({added} new, {len(PROJECTS)} projects in total)."))

@@ -4,3 +4,4 @@ media/private/
 staticfiles/
 __pycache__/
 *.pyc
+.env.production

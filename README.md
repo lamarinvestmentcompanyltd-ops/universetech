@@ -81,7 +81,7 @@ within a few days).
 **Least privilege**
 * Staff get *only* the permissions of the group(s) you give them in Admin > Users > Groups:
   **Sales** (leads, proposals), **Project Manager** (projects, milestones, files, updates, contracts, tickets),
-  **Finance** (invoices), **Support** (tickets), **Content Editor** (services, portfolio). Groups are created/refreshed
+  **Finance** (invoices), **Support** (tickets), **Content Editor** (services, portfolio, website content), **Portfolio Manager** (only portfolio projects: add, mark completed / in progress, remove). Groups are created/refreshed
   automatically on `migrate` (or `python manage.py setup_roles`). Nobody except superusers can delete contracts,
   proposals or invoices, and paid/sent/signed records are locked.
 * Keep **superusers to one or two owners**. Only superusers can create staff, assign groups or edit superusers

@@ -116,6 +116,7 @@
         {% if site.email %}<a href="mailto:{{ site.email }}" aria-label="Email"><svg><use href="#i-mail"/></svg></a>{% endif %}
         {% for name, icon, url in site.social %}{% if url %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ name }}"><svg><use href="#{{ icon }}"/></svg></a>{% endif %}{% endfor %}
       </div>
+      {% if site.email %}<a class="ft-mail" href="mailto:{{ site.email }}"><svg><use href="#i-mail"/></svg><span>{{ site.email }}</span></a>{% endif %}
     </div>
     <nav class="ft-col" aria-label="Company">
       <h3>Company</h3>

@@ -23,10 +23,15 @@
       </div>
     </article>
 
-    <aside class="pf-side">
+    <aside class="pfx-side">
       <h3>Project details</h3>
       <dl>
+        <div><dt>Status</dt><dd><span class="pf-status inline {% if c.is_completed %}done{% else %}wip{% endif %}">{% if c.is_completed %}Completed{% else %}In progress{% endif %}</span></dd></div>
+        {% if not c.is_completed %}<div><dt>Progress</dt><dd><div class="pf-prog" role="img" aria-label="{{ c.progress_pct }}% complete"><span style="width:{{ c.progress_pct }}%"></span><em>{{ c.progress_pct }}% complete</em></div></dd></div>{% endif %}
+        <div><dt>Type</dt><dd>{{ c.get_kind_display }}</dd></div>
         {% if c.client_name %}<div><dt>Client</dt><dd>{{ c.client_name }}</dd></div>{% endif %}
+        {% if c.year %}<div><dt>Year</dt><dd>{{ c.year }}</dd></div>{% endif %}
+        {% if c.tech_list %}<div><dt>Technology</dt><dd><ul class="pf-tech">{% for t in c.tech_list %}<li>{{ t }}</li>{% endfor %}</ul></dd></div>{% endif %}
         {% if c.category %}<div><dt>Service</dt><dd>{{ c.category.name }}</dd></div>{% endif %}
         {% if c.live_url %}<div><dt>Website</dt><dd><a href="{{ c.live_url }}" target="_blank" rel="noopener">{{ c.live_url|cut:"https://"|cut:"http://"|cut:"www."|truncatechars:34 }}</a></dd></div>{% endif %}
       </dl>
@@ -43,7 +48,7 @@
       <p class="eyebrow both">More Work</p>
       <h2>Related Projects</h2>
     </div>
-    <div class="pf-grid">{% for c in related %}{% include "portfolio/_card.html" %}{% endfor %}</div>
+    <div class="pfx-grid">{% for c in related %}{% include "portfolio/_card.html" %}{% endfor %}</div>
   </div>
 </section>
 {% endif %}
