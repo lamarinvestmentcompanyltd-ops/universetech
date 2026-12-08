@@ -1,0 +1,147 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ service.name }} in Rwanda | Universe Tech{% endblock %}
+
+{% block desc %}{{ service.summary|default:service.description|truncatechars:155 }} Universe Tech provides professional technology services in Kigali, Rwanda.{% endblock %}
+
+{% block ogtitle %}{{ service.name }} | Universe Tech{% endblock %}
+
+{% block ogdesc %}{{ service.summary|default:service.description|truncatechars:155 }}{% endblock %}
+
+{% block content %}
+
+<section class="sd-hero">
+    <div class="sd-container">
+
+        <nav class="sd-breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'home' %}">Home</a>
+            <span>/</span>
+            <a href="{% url 'services' %}">Services</a>
+            <span>/</span>
+            <span>{{ service.name }}</span>
+        </nav>
+
+        <div class="sd-hero-content">
+            <span class="sd-eyebrow">{{ service.category.name }}</span>
+
+            <h1>{{ service.name }}</h1>
+
+            <p class="sd-summary">
+                {{ service.summary }}
+            </p>
+
+            <div class="sd-actions">
+                <a class="sd-primary-btn"
+                   href="{% url 'quote' %}?service={{ service.slug|urlencode }}">
+                    Request a Quote
+                </a>
+
+                <a class="sd-secondary-btn" href="{% url 'contact' %}">
+                    Talk to Our Team
+                </a>
+            </div>
+
+            <div class="sd-meta">
+                {% if service.timeline %}
+                <div>
+                    <span>Estimated timeline</span>
+                    <strong>{{ service.timeline }}</strong>
+                </div>
+                {% endif %}
+
+                <div>
+                    <span>Service location</span>
+                    <strong>Kigali, Rwanda & Worldwide</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="sd-section">
+    <div class="sd-container sd-grid">
+
+        <article class="sd-main">
+            <span class="sd-eyebrow">About this service</span>
+
+            <h2>How we can help your business</h2>
+
+            <div class="sd-description">
+                {{ service.description|linebreaks }}
+            </div>
+
+            {% if service.deliverable_list %}
+            <div class="sd-deliverables">
+                <h2>What you get</h2>
+
+                <ul>
+                    {% for item in service.deliverable_list %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            {% if service.best_for %}
+            <div class="sd-best-for">
+                <h2>Who this service is for</h2>
+                <p>{{ service.best_for }}</p>
+            </div>
+            {% endif %}
+        </article>
+
+        <aside class="sd-sidebar">
+            <div class="sd-quote-card">
+                <span class="sd-eyebrow">Start your project</span>
+
+                <h2>Ready to get started?</h2>
+
+                <p>
+                    Tell us what you need. Our team will discuss your
+                    requirements and help you identify the right solution.
+                </p>
+
+                <a class="sd-primary-btn"
+                   href="{% url 'quote' %}?service={{ service.slug|urlencode }}">
+                    Get a Free Quote
+                </a>
+
+                <a class="sd-text-link" href="{% url 'services' %}">
+                    Explore all services →
+                </a>
+            </div>
+        </aside>
+
+    </div>
+</section>
+
+{% if related_services %}
+<section class="sd-related">
+    <div class="sd-container">
+        <span class="sd-eyebrow">Explore more</span>
+
+        <h2>Related services</h2>
+
+        <div class="sd-related-grid">
+            {% for item in related_services %}
+            <article class="sd-related-card">
+                <h3>
+                    <a href="{% url 'service_detail' item.slug %}">
+                        {{ item.name }}
+                    </a>
+                </h3>
+
+                <p>{{ item.summary }}</p>
+
+                <a href="{% url 'service_detail' item.slug %}">
+                    Learn more →
+                </a>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

@@ -9,4 +9,5 @@ urlpatterns = [
     path("cart/add/<slug:slug>/", views.cart_add, name="cart_add"),
     path("cart/remove/<slug:slug>/", views.cart_remove, name="cart_remove"),
     path("cart/clear/", views.cart_clear, name="cart_clear"),
+    path("<slug:slug>/", views.service_detail, name="service_detail"),
 ]

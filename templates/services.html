@@ -108,6 +108,7 @@
               </button>
             </form>
             <a class="sx-quote" href="{% url 'quote' %}?service={{ s.slug }}">Get a quote</a>
+           <a class="sx-detail-link" href="{% url 'service_detail' s.slug %}">Learn more</a>
           </div>
         </article>
         {% endfor %}

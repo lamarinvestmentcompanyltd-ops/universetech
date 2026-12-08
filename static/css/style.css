@@ -1,4 +1,4 @@
-/* ===== Universe Tech — chocolate, gold & cream theme ===== */
+/* ===== Universe Tech â€” chocolate, gold & cream theme ===== */
 :root{
   --green:#3b2a1a;      /* buttons, icons */
   --green-d:#2b1d10;    /* headings */
@@ -41,7 +41,7 @@ section{padding:72px 0}
 .menu>a:hover,.acct summary:hover{color:var(--green)}
 .menu>a.active{color:var(--green-d);border-bottom-color:var(--gold)}
 .acct{position:relative}.acct summary::-webkit-details-marker{display:none}
-.acct summary:after{content:" ▾";font-size:.7rem}
+.acct summary:after{content:" â–¾";font-size:.7rem}
 .acct-menu{position:absolute;right:0;top:100%;min-width:190px;background:#ffffff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:8px;display:flex;flex-direction:column}
 .acct-menu a,.acct-menu .linkbtn{padding:8px 12px;border-radius:6px;text-decoration:none;text-align:left;width:100%;color:var(--text);font-size:.9rem}
 .acct-menu a:hover,.acct-menu .linkbtn:hover{background:var(--mint);color:var(--green)}
@@ -1526,3 +1526,418 @@ html{scroll-padding-top:84px}
 @media(max-width:980px){.pfx-grid{grid-template-columns:repeat(2,1fr)}.pf-detail-grid{grid-template-columns:1fr}.pfx-side{position:static}}
 @media(max-width:640px){.pfx-grid{grid-template-columns:1fr}.pf-stats li{padding:2px 18px}.pf-seg{justify-content:flex-start}.pf-group-h h2{font-size:1.25rem}}
 @media(max-width:640px){.pf-seg{display:flex;flex-wrap:wrap;justify-content:center;border-radius:22px;overflow:visible}.pf-seg a{padding:8px 14px;font-size:.82rem}}
+
+/* ==========================================
+   SERVICE DETAIL PAGES
+   Universe Tech â€” Linen / Navy / Amber
+========================================== */
+
+.sd-hero {
+    background: var(--mint);
+    color: var(--text);
+    padding: 70px 24px 64px;
+    border-bottom: 1px solid var(--line);
+}
+
+.sd-container {
+    width: min(1160px, 100%);
+    margin: 0 auto;
+}
+
+.sd-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 44px;
+    font-size: .82rem;
+    color: var(--mute);
+}
+
+.sd-breadcrumb a {
+    color: var(--green);
+    text-decoration: none;
+}
+
+.sd-breadcrumb a:hover,
+.sd-text-link:hover {
+    color: var(--gold-d);
+}
+
+.sd-hero-content {
+    max-width: 780px;
+}
+
+.sd-eyebrow {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: var(--gold-d);
+    font-size: .76rem;
+    font-weight: 700;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+}
+
+.sd-hero h1 {
+    max-width: 850px;
+    margin: 0 0 18px;
+    color: var(--green-d);
+    font-size: clamp(2.3rem, 5vw, 4.3rem);
+    line-height: 1.12;
+    letter-spacing: -.045em;
+}
+
+.sd-summary {
+    max-width: 690px;
+    margin: 0;
+    color: var(--mute);
+    font-size: 1.12rem;
+    line-height: 1.8;
+}
+
+.sd-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 30px;
+}
+
+.sd-primary-btn,
+.sd-secondary-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 48px;
+    padding: 12px 22px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    transition: transform .2s, background .2s;
+}
+
+.sd-primary-btn {
+    background: var(--green);
+    color: #fff;
+}
+
+.sd-primary-btn:hover {
+    background: var(--green-d);
+    transform: translateY(-2px);
+}
+
+.sd-secondary-btn {
+    border: 1px solid var(--line);
+    color: var(--green-d);
+    background: var(--paper);
+}
+
+.sd-secondary-btn:hover {
+    border-color: var(--gold);
+    transform: translateY(-2px);
+}
+
+.sd-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 38px;
+    margin-top: 42px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+}
+
+.sd-meta div {
+    display: grid;
+    gap: 4px;
+}
+
+.sd-meta span {
+    color: var(--mute);
+    font-size: .78rem;
+}
+
+.sd-meta strong {
+    color: var(--green-d);
+    font-size: .92rem;
+}
+
+.sd-section {
+    padding: 76px 24px;
+    background: var(--paper);
+}
+
+.sd-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 64px;
+    align-items: start;
+}
+
+.sd-main h2,
+.sd-related h2 {
+    margin: 0 0 18px;
+    color: var(--green-d);
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    line-height: 1.25;
+}
+
+.sd-description {
+    color: var(--text);
+    font-size: 1rem;
+    line-height: 1.9;
+}
+
+.sd-deliverables,
+.sd-best-for {
+    margin-top: 42px;
+}
+
+.sd-deliverables ul {
+    display: grid;
+    gap: 13px;
+    padding: 0;
+    margin: 22px 0 0;
+    list-style: none;
+}
+
+.sd-deliverables li {
+    position: relative;
+    padding: 13px 16px 13px 43px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--mint);
+}
+
+.sd-deliverables li:before {
+    content: "âœ“";
+    position: absolute;
+    left: 16px;
+    color: var(--gold-d);
+    font-weight: 800;
+}
+
+.sd-best-for p {
+    color: var(--mute);
+    line-height: 1.8;
+}
+
+.sd-sidebar {
+    position: sticky;
+    top: 110px;
+}
+
+.sd-quote-card {
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--mint);
+    box-shadow: var(--shadow);
+}
+
+.sd-quote-card h2 {
+    margin: 0 0 12px;
+    color: var(--green-d);
+    font-size: 1.55rem;
+    line-height: 1.3;
+}
+
+.sd-quote-card p {
+    margin-bottom: 24px;
+    color: var(--mute);
+    font-size: .91rem;
+    line-height: 1.8;
+}
+
+.sd-quote-card .sd-primary-btn {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.sd-text-link {
+    display: block;
+    margin-top: 20px;
+    color: var(--green);
+    text-align: center;
+    text-decoration: none;
+    font-size: .88rem;
+    font-weight: 600;
+}
+
+.sd-related {
+    padding: 72px 24px;
+    background: var(--mint);
+}
+
+.sd-related-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 28px;
+}
+
+.sd-related-card {
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper);
+    box-shadow: var(--shadow);
+}
+
+.sd-related-card h3 {
+    margin: 0 0 10px;
+    color: var(--green-d);
+    font-size: 1.1rem;
+}
+
+.sd-related-card h3 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.sd-related-card p {
+    color: var(--mute);
+    font-size: .9rem;
+    line-height: 1.7;
+}
+
+.sd-related-card > a {
+    color: var(--green);
+    text-decoration: none;
+    font-size: .88rem;
+    font-weight: 700;
+}
+
+.sx-detail-link {
+    display: inline-block;
+    margin-top: 10px;
+    color: var(--green);
+    font-size: .84rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.sx-detail-link:hover {
+    color: var(--gold-d);
+    text-decoration: underline;
+}
+
+@media (max-width: 850px) {
+    .sd-grid {
+        grid-template-columns: 1fr;
+        gap: 38px;
+    }
+
+    .sd-sidebar {
+        position: static;
+    }
+
+    .sd-related-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .sd-hero {
+        padding: 42px 20px;
+    }
+
+    .sd-breadcrumb {
+        margin-bottom: 30px;
+    }
+
+    .sd-section,
+    .sd-related {
+        padding: 48px 20px;
+    }
+
+    .sd-actions {
+        flex-direction: column;
+    }
+
+    .sd-actions a {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .sd-meta {
+        gap: 20px;
+    }
+
+    .sd-related-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Universe Tech service pages: Linen, Navy and Amber */
+.sd-hero,
+.sd-related {
+    background: #faf0e6;
+}
+
+.sd-section {
+    background: #fffaf4;
+}
+
+.sd-breadcrumb {
+    color: #5f6a86;
+}
+
+.sd-breadcrumb a,
+.sd-text-link,
+.sd-related-card > a,
+.sx-detail-link {
+    color: #1b2a49;
+}
+
+.sd-eyebrow {
+    color: #b9740a;
+}
+
+.sd-hero h1,
+.sd-meta strong,
+.sd-main h2,
+.sd-related h2,
+.sd-quote-card h2,
+.sd-related-card h3 {
+    color: #131f38;
+}
+
+.sd-summary,
+.sd-description,
+.sd-best-for,
+.sd-meta,
+.sd-related-card p {
+    color: #2a3452;
+}
+
+.sd-primary-btn {
+    background: #1b2a49;
+    color: #fffaf4;
+    border: 1px solid #1b2a49;
+}
+
+.sd-primary-btn:hover {
+    background: #131f38;
+}
+
+.sd-secondary-btn {
+    background: #fffaf4;
+    color: #1b2a49;
+    border: 1px solid #e8d9c6;
+}
+
+.sd-quote-card,
+.sd-deliverables li,
+.sd-related-card {
+    background: #fffaf4;
+    border-color: #e8d9c6;
+}
+
+.sx-detail-link {
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.sd-related-card:hover {
+    border-color: #f5a623;
+}

@@ -164,3 +164,23 @@ def book_done(request):
 def my_bookings(request):
     bookings = request.user.service_bookings.prefetch_related("services")
     return render(request, "my_bookings.html", {"bookings": bookings})
+
+def service_detail(request, slug):
+    service = get_object_or_404(
+        Service.objects.select_related("category"),
+        slug=slug,
+        is_active=True,
+    )
+
+    related_services = (
+        Service.objects.filter(
+            category=service.category,
+            is_active=True,
+        )
+        .exclude(pk=service.pk)[:4]
+    )
+
+    return render(request, "services/service_detail.html", {
+        "service": service,
+        "related_services": related_services,
+    })
